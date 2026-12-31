@@ -97,7 +97,7 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
   };
 
   // ---------------------------------------------------------------- what happened
-  let T = 0, acc = 0, lastTouch = 0, over = false, held = false, slow = 0, slowTo = 1, speed = 1, outT = -1, spare = 0, combo = false, result: Result | null = null, focusT = 0, started = false, lowSaid = false;
+  let T = 0, acc = 0, lastTouch = 0, over = false, held = false, slow = 0, slowTo = 1, speed = 1, hurry = 0.9, outT = -1, spare = 0, combo = false, result: Result | null = null, focusT = 0, started = false, lowSaid = false;
   const buzz = (n: number | number[]) => { if (save.set.buzz && 'vibrate' in navigator) navigator.vibrate(n); };
   const stopFor = (sec: number, to: number) => { if (save.set.calm) return; slow = sec; slowTo = to; };
   const on = (e: SimEvent) => {
@@ -186,7 +186,7 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
       app.cast.person('avo').talk = audio.speaking(false);
       let k = 1; if (slow > 0) { slow -= dt; k = slowTo; }
       if (!held) {
-        acc += dt * TPS * k * (sim.phase === 'party' || sim.phase === 'winning' ? speed : 1); let n = 0; if (T < 0.5) acc = 0;
+        acc += dt * TPS * k * (sim.phase === 'party' || sim.phase === 'winning' ? Math.max(speed, hurry += dt * 0.55) : 1); let n = 0; if (T < 0.5) acc = 0;
         while (acc >= 1 && n++ < 12) { acc -= 1; sim.step(); const ev = sim.events; sim.events = []; for (const e of ev) on(e); } if (n >= 12) acc = 0;
       }
       if (!started && T > 0.7) { started = true; audio.sfx('deal'); if (mode.teach && !save.seen.includes(`teach:${mode.teach}`)) teach(mode.teach); else say(new Date().getHours() < 5 && Math.random() < 0.5 ? 'late' : 'start', true); }

@@ -102,7 +102,7 @@ export const REGIONS: Region[] = [
     ],
   },
   {
-    name: { pt: 'Algarve', en: 'The Algarve' }, sub: { pt: 'Falésias, filas e factor cinquenta', en: 'Cliffs, queues and factor fifty' }, host: 'gary', gift: { pt: 'Laranjas (e o Gary)', en: 'Oranges (and Gary)' },
+    name: { pt: 'Algarve', en: 'The Algarve' }, sub: { pt: 'Falésias, filas e fator cinquenta', en: 'Cliffs, queues and factor fifty' }, host: 'gary', gift: { pt: 'Laranjas (e o Gary)', en: 'Oranges (and Gary)' },
     intro: [
       L('gary', 'happy', 'Bom DIA! Eu falo português! Uma cerveja, obrigado, a conta!', 'Bom DIA! I speak Portuguese! Uma cerveja, obrigado, a conta!'),
       L('gary', 'idle', "That's all of it, that is. Dez anos cá.", "That's all of it, that is. Ten years I've lived here."),
