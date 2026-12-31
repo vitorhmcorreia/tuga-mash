@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tuga Mash</title>
+  <meta name="description" content="Uma volta a Portugal, três de cada vez. A cheeky 3D match-three around Portugal: custard tarts, sardines, trams, a flying slipper and a very demanding grandmother." />
+  <meta name="theme-color" content="#1546a8" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta property="og:title" content="Tuga Mash" />
+  <meta property="og:description" content="Uma volta a Portugal, três de cada vez. Around Portugal, three at a time." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vitorhmcorreia.github.io/tuga-mash/" />
+  <meta property="og:image" content="https://vitorhmcorreia.github.io/tuga-mash/social.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #0f3d8c; }
+    #boot { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 1.2rem; background: #0f3d8c radial-gradient(circle at 50% 40%, #2c66d6, #0d2a66 75%); color: #fff; font: 700 1.2rem system-ui, sans-serif; transition: opacity .4s; }
+    .ready #boot { opacity: 0; pointer-events: none; }
+    #boot i { width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #ffd23a 0 40%, #e08a1c 42% 54%, #b8641c 56% 68%, #f0b45a 70%); animation: b .7s ease-in-out infinite alternate; }
+    @keyframes b { from { transform: translateY(8px) scale(1.06, .94); } to { transform: translateY(-14px) scale(.97, 1.03); } }
+  </style>
+</head>
+<body>
+  <canvas id="c" tabindex="-1" aria-label="Tuga Mash"></canvas>
+  <div id="ui"></div>
+  <div id="boot"><i></i><span>A pôr a mesa… Setting the table…</span></div>
+  <noscript>Este jogo precisa de JavaScript. This game needs JavaScript.</noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

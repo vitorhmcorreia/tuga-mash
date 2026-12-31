@@ -44,7 +44,7 @@ export const heightAt = (x: number, z: number) => {
 /** The country as a toy on a blue table. */
 export function portugal(): Place {
   const p = new Place(mood('#fff0cc', '#a9cdf2', '#8f7a5a', '#fffbe8', '#9fd4ee', 40, 95, [-0.45, 0.8, 0.35], 1.12), { top: '#3f9fe6', mid: '#8fd0f2', low: '#c8ecf8', at: [2, 2] });
-  const A = new THREE.Color(), B = new THREE.Color(), ss = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, a, b);
+  const A = new THREE.Color(), B = new THREE.Color(), ss = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const col = (lon: number, lat: number, h: number, n: number) => {
     const w = (n - 0.5) * 0.35; lon += w; lat += w;
     A.copy(mix('#4fa844', '#a9d862', n)).lerp(B.copy(mix('#3a9440', '#7fcf52', n)), ss(41.0, 41.4, lat) * ss(-7.5, -8.0, lon)).lerp(B.copy(mix('#8fa04a', '#c9c270', n)), ss(-7.75, -7.2, lon) * ss(39.3, 39.7, lat));
