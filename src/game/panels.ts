@@ -10,6 +10,9 @@ export const goalIcon = (g: Pick<Goal, 'kind' | 'color'>) => (g.kind === 'color'
 export const goalName = (g: Pick<Goal, 'kind' | 'color'>) => t((g.kind === 'color' ? `p_${COLOR_KEYS[g.color!]}` : `k_${g.kind}`) as Key);
 export const goalRow = (app: App, goals: Goal[], left: (g: Goal) => number) => h('div.goals', {}, ...goals.map((g) => h('div.g', { title: goalName(g) }, h('img', { src: app.icons[goalIcon(g)], alt: goalName(g) }), String(left(g)))));
 export const starRow = (n: number, cls = 'stars') => { const e = h(`span.${cls}`, { role: 'img', 'aria-label': t('stars', { n }) }); for (let i = 0; i < 3; i++) e.append(icon('star', i < n ? 'on' : '')); return e; };
+/** Three empty slots; `land` drops a gold star into one of them. */
+export const bigStars = (n: number) => h('span.bigstars', { role: 'img', 'aria-label': t('stars', { n }) }, ...[0, 1, 2].map(() => h('span.slot', {}, icon('star'))));
+export const land = (row: Element, i: number) => row.children[i]?.append(icon('star', 'on'));
 export const BOOSTERS: Booster[] = ['spoon', 'slipper', 'shuffle', 'five'];
 export const boosterIcon = (app: App, b: Booster) => app.icons[b === 'shuffle' ? 'shuffle' : b === 'five' ? 'coffee' : b]!;
 

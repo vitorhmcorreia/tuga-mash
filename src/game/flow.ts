@@ -9,7 +9,7 @@ import { Sim } from '../sim/sim';
 import type { App, Screen } from './app';
 import type { Booster } from './save';
 import { daysBetween, dailySpec, TAVERN, today } from './daily';
-import { album, boosterIcon, goalRow, settings, starRow } from './panels';
+import { album, bigStars, boosterIcon, goalRow, land, settings, starRow } from './panels';
 import { play, type Mode, type Result } from './play';
 import { talk } from './story';
 
@@ -118,7 +118,7 @@ export class Flow {
     v.style.placeItems = tall ? 'end center' : 'center'; if (!tall) v.style.paddingLeft = '34vw';
     const place = () => { const r = (c.el.querySelector('.card') as HTMLElement).getBoundingClientRect(), top = tall ? H - 16 - (c.el.querySelector('.card') as HTMLElement).offsetHeight : 0, S = tall ? Math.min(w * 0.8, Math.max(110, top * 0.95), H * 0.4) : Math.min(H * 0.8, w * 0.34); void r; app.cast.show('avo', tall ? { x: w / 2 - S * 0.55, y: Math.max(4, top - S * 0.97), w: S * 1.1, h: S } : { x: w * 0.18 - S * 0.5, y: H - S, w: S * 1.1, h: S }); };
     place(); app.cast.feel('avo', happy ? 'happy' : 'sad', 1e6, happy);
-    const row = c.el.querySelector('.bigstars'); if (row) for (let i = 0; i < stars; i++) setTimeout(() => { row.children[i]?.classList.add('on'); app.audio.sfx('star', { v: i }); app.cast.feel('avo', i > 1 ? 'wow' : 'happy', 1e6, true); if (i > 1) app.view.fx.confetti(0, 1, 60, 8); }, 420 + i * 430);
+    const row = c.el.querySelector('.bigstars'); if (row) for (let i = 0; i < stars; i++) setTimeout(() => { land(row, i); app.audio.sfx('star', { v: i }); app.cast.feel('avo', i > 1 ? 'wow' : 'happy', 1e6, true); if (i > 1) app.view.fx.confetti(0, 1, 60, 8); }, 420 + i * 430);
     return c;
   }
   private won(i: number, r: Result) {
@@ -126,7 +126,7 @@ export class Flow {
     sv.stars[l.id] = Math.max(was, n); sv.score[l.id] = Math.max(sv.score[l.id] ?? 0, r.score); sv.fails[l.id] = 0; if (n === 3 && was < 3) { gift = GIFTS[i % 4]!; app.give(gift); }
     const lastOfRegion = first && app.regionDone(l.region); if (lastOfRegion) for (const b of GIFTS) app.give(b); app.keep();
     const go = () => { c.shut(); if (lastOfRegion) void app.go(() => talk(app, l.region, REGIONS[l.region]!.outro, () => this.toLunch(l.region), false)); else if (first && i + 1 < LEVELS.length) this.toMap(i); else this.toMap(); };
-    const row = starRow(0, 'bigstars'); row.setAttribute('aria-label', t('stars', { n }));
+    const row = bigStars(n);
     const c = this.results([row, h('h2', {}, t(n === 3 ? 'won3' : 'won')), this.tally([[t('score'), app.num(r.score)], [t('moves'), t('left', { n: r.spare })]]), newBest && was ? h('p.small', {}, t('new_best')) : null, gift ? this.prize(gift) : null, h('div.acts', {}, app.round('again', t('again'), () => { c.shut(); this.start(i); }), app.btn(t('next'), go, '.big.green.main', 'play'))], true, n);
     app.audio.voice(`win${1 + (i % 3)}`); app.stickers(); app.keep();
   }
@@ -150,7 +150,7 @@ export class Flow {
       if (!r.won) { this.lost('daily', r, start, () => this.toTitle()); return; }
       const n = r.spare >= q.stars[1] ? 3 : r.spare >= q.stars[0] ? 2 : 1; let gift: Booster | null = null;
       if (!done && d.last !== day) { d.streak = gap === 1 ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = day; d.stars = n; d.score = r.score; gift = GIFTS[d.streak % 4]!; app.give(gift); } else { d.stars = Math.max(d.stars, n); d.score = Math.max(d.score, r.score); } app.keep();
-      const c2 = this.results([starRow(0, 'bigstars'), h('h2', {}, t(n === 3 ? 'won3' : 'won')), this.tally([[t('score'), app.num(r.score)], [t('moves'), t('left', { n: r.spare })]]), h('p', {}, d.streak > 1 ? t('streak', { n: d.streak }) : t('streak1')), gift ? this.prize(gift) : null, h('div.acts', {}, app.btn(t('share'), () => this.share(), '.blue', 'share'), app.btn(t('close'), () => { c2.shut(); this.toTitle(); }, '.green.main'))], true, n); app.audio.voice('win2'); app.stickers(); app.keep();
+      const c2 = this.results([bigStars(n), h('h2', {}, t(n === 3 ? 'won3' : 'won')), this.tally([[t('score'), app.num(r.score)], [t('moves'), t('left', { n: r.spare })]]), h('p', {}, d.streak > 1 ? t('streak', { n: d.streak }) : t('streak1')), gift ? this.prize(gift) : null, h('div.acts', {}, app.btn(t('share'), () => this.share(), '.blue', 'share'), app.btn(t('close'), () => { c2.shut(); this.toTitle(); }, '.green.main'))], true, n); app.audio.voice('win2'); app.stickers(); app.keep();
     }, (res) => this.pause(res, start, () => this.toTitle())), t('daily'));
   }
   private share() {

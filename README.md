@@ -1,3 +1,62 @@
 # Tuga Mash
 
-A 3D match-three trip around Portugal. Work in progress.
+**Play it: https://vitorhmcorreia.github.io/tuga-mash/**
+
+A cheeky 3D match-three trip around Portugal. Avó Lurdes is making Sunday lunch for forty people and is "only missing
+a few little things". They are in eight different regions. You have a tram.
+
+It runs in a browser on phones and computers, in European Portuguese and English, works offline after the first visit,
+and has no adverts, no purchases, no accounts, no lives and no timers.
+
+![A heart-shaped board in Minho, in the middle of a combo](docs/img/play.jpg)
+
+## What is in it
+
+- **80 levels in 8 regions**: Lisboa, Porto and Douro, Minho, Nazaré, Serra and Trás-os-Montes, Alentejo, Algarve, Açores and Madeira.
+- **Five special pieces**: tram (four in a row), seagull (a square), bass drum (an L or a T), rooster (five in a row), and what happens when you put two together.
+- **Nine kinds of trouble**: crates, broken tiles, double-parked cars, cod, nets, chestnut roasters, masked caretos, forms that multiply, fog.
+- **Dish of the day**: one board a day, the same for everybody. **The Tavern**: orders without end.
+- **A sticker album**, a family of ten characters, 90 recorded lines, 10 original tunes.
+- Mouse, touch and keyboard; a calm mode with less motion; every colour also has its own shape.
+
+![Four of the eight landscapes](docs/img/places.jpg)
+![On a phone](docs/img/phone.jpg)
+![Sunday lunch](docs/img/lunch.jpg)
+
+Everything you see and hear is made by code in this repository: models, textures, landscapes, music and sound effects.
+The exceptions are the two fonts and the synthetic voice (see *Credits*). All people, places of business and brands are invented.
+
+## Run it
+
+```sh
+npm ci
+npm run dev        # http://localhost:5173
+npm run build      # into dist/
+```
+
+| Command | What it checks |
+|---|---|
+| `npm test` | rules, all 80 levels, tunes, tuning of the instruments |
+| `npm run balance` | a bot plays every level with seeds the tuner never saw (about 10 s) |
+| `npm run e2e` | builds, then plays with a real mouse and keyboard (`BROWSER=firefox`, `SIZE=1366x700`, `URL=…`) |
+| `npm run lint`, `npm run typecheck` | the code |
+| `node scripts/perf.mjs <url>` | real frame times in every place |
+| `scripts/tune.sh [games]` | sets the move limits again after changing a rule or a level ([Bun](https://bun.sh)) |
+
+Every push to `main` is checked and published to GitHub Pages by `.github/workflows/deploy.yml`.
+
+Pages for working on one thing at a time (with `npm run dev`): `gallery.html`, `board.html`, `people.html`, `world.html`, `map.html`.
+
+## More
+
+- [Architecture](docs/ARCHITECTURE.md): how it is put together
+- [Decisions](DECISIONS.md): what was decided and why
+- [Backlog](docs/BACKLOG.md): what is weak and what could come next
+
+## Credits
+
+- Fonts: [Lilita One](https://fonts.google.com/specimen/Lilita+One) and [Baloo 2](https://fonts.google.com/specimen/Baloo+2), SIL Open Font License.
+- Voice: spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl) with the `pt_PT-tugão-medium` voice, whose training recordings are CC0; pitched per character.
+- Rendering: [three.js](https://threejs.org), MIT.
+
+Code and artwork: [MIT](LICENSE).

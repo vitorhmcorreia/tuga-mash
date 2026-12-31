@@ -33,16 +33,16 @@ const T = {
   teach_tram: { pt: 'Quatro em linha fazem um elétrico. Toca nele e limpa a linha toda.', en: 'Four in a row make a tram. Tap it to clear the whole line.' },
   teach_gull: { pt: 'Um quadrado de quatro chama a gaivota. Ela rouba o que mais falta faz.', en: 'A square of four calls the seagull. It steals whatever you need most.' },
   teach_drum: { pt: 'Cinco em L ou em T fazem um bombo. Rebenta tudo à volta.', en: 'Five in an L or a T make a bass drum. It blows up everything around it.' },
-  teach_crate: { pt: 'Faz match ao lado dos caixotes para os partir.', en: 'Match next to crates to break them.' },
+  teach_crate: { pt: 'Junta três ao lado dos caixotes para os partir.', en: 'Match next to crates to break them.' },
   teach_rooster: { pt: 'Cinco em linha: o Galo! Troca-o com uma peça e leva todas dessa cor. Junta dois especiais e vê o que acontece.', en: 'Five in a row: the Rooster! Swap him with a piece and he takes every one of that colour. Put two specials together and see what happens.' },
-  teach_tile: { pt: 'Faz match em cima do cimento para trazer os azulejos de volta.', en: 'Match on top of the cement to bring the tiles back.' },
-  teach_car: { pt: 'Buzina! Faz match ao lado do carro até o dono aparecer. São oito vezes.', en: 'Honk! Match next to the car until the owner turns up. It takes eight.' },
+  teach_tile: { pt: 'Junta três em cima do cimento para trazer os azulejos de volta.', en: 'Match on top of the cement to bring the tiles back.' },
+  teach_car: { pt: 'Buzina! Junta peças ao lado do carro até o dono aparecer. São oito vezes.', en: 'Honk! Match next to the car until the owner turns up. It takes eight.' },
   teach_cod: { pt: 'Limpa o que está por baixo do bacalhau até ele chegar ao fundo.', en: 'Clear what is under the cod until it reaches the bottom.' },
-  teach_net: { pt: 'Uma peça na rede não se mexe, mas conta para o match. Assim solta-se.', en: "A piece in a net can't move, but it still counts in a match. That frees it." },
-  teach_chestnut: { pt: 'Cada match ao lado do assador faz saltar uma castanha.', en: 'Every match beside the roaster makes a chestnut jump out.' },
-  teach_careto: { pt: 'Os caretos saltam a cada jogada. Três matches ao lado e vão chatear outro.', en: 'Caretos hop after every move. Three matches beside one and it goes to bother somebody else.' },
+  teach_net: { pt: 'Uma peça na rede não se mexe, mas conta para juntar três. Assim solta-se.', en: "A piece in a net can't move, but it still counts in a match. That frees it." },
+  teach_chestnut: { pt: 'Cada trio ao lado do assador faz saltar uma castanha.', en: 'Every match beside the roaster makes a chestnut jump out.' },
+  teach_careto: { pt: 'Os caretos saltam a cada jogada. Junta peças ao lado três vezes e vão chatear outro.', en: 'Caretos hop after every move. Three matches beside one and it goes to bother somebody else.' },
   teach_paper: { pt: 'Se não rasgares um papel nesta jogada, aparece outro. Bem-vindo à repartição.', en: "If you don't tear up a form this move, another one appears. Welcome to the office." },
-  teach_fog: { pt: 'Debaixo do nevoeiro nada se mexe. Faz match ao lado para o levantar.', en: 'Nothing moves under the fog. Match beside it to lift it.' },
+  teach_fog: { pt: 'Debaixo do nevoeiro nada se mexe. Junta três ao lado para o levantar.', en: 'Nothing moves under the fog. Match beside it to lift it.' },
 } satisfies Record<string, Txt>;
 export type Key = keyof typeof T;
 export const TEXT: Record<Key, Txt> = T;

@@ -176,7 +176,3 @@ export const BARKS: Bark[] = [
   B('cod1', 'cod', 'happy', 'Que rico bacalhau!', 'What a beautiful cod!'),
   B('late1', 'late', 'worry', 'Já viste as horas? Vai dormir!', 'Have you seen the time? Go to bed!'),
 ];
-/** One line for each host, said when they first appear in a scene. */
-export const HELLOS: Partial<Record<Who, string>> = {
-  amilcar: 'Bilhetes, por favor!', fernanda: 'Ó meu rico filho!', jean: 'Bonjour, primo!', celeste: 'Olha o peixe fresquinho!', jaquim: 'Bom dia nos dê Deus.', chico: 'Com calma.', gary: 'Obrigado!', rei: 'Voltei!',
-};
