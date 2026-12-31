@@ -39,6 +39,10 @@ describe('replay', () => {
   });
 });
 
+describe('words', () => {
+  it('one move, two moves', async () => { Object.assign(globalThis, { document: { documentElement: {} } }); const { setLang, t } = await import('../src/content/text'); setLang('pt'); expect(t('left', { n: 1 })).toBe('sobrou 1'); expect(t('orders_done', { n: 2 })).toBe('2 pedidos servidos'); setLang('en'); expect(t('orders_done', { n: 1 })).toBe('1 order served'); });
+});
+
 describe('saves', () => {
   it('survives nonsense and keeps what is good', async () => {
     const { fresh, load } = await import('../src/game/save'), box = new Map<string, string>();

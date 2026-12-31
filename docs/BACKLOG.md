@@ -4,6 +4,7 @@ Ordered by how much a player would notice. Sizes: S hours, M a day or two, L mor
 
 ## Weak today
 - **People test the difficulty, not a bot** (M). The limits come from a bot (D12). Watch five people play the first 20 levels, and adjust `target` in `scripts/tune.ts`.
+- **An easy start and then a jump** (S). Levels 1 to 5 leave a careful player with a third to half of the moves. Level 10 is the first real wall: a bot that plays a quarter of its moves at random wins level 9 in 93% of games and level 10 in 50%.
 - **Voice actors** (L). The synthetic voice is one man at different pitches. Real recordings for the 90 lines would change the game more than anything else here. `scripts/lines.ts` is the script to give them.
 - **The people are simple** (L). Made from spheres and lathes in code. A sculptor would give them better hands, clothes and hair.
 - **More kinds of goal** (M). The first three levels, and many later ones, are "collect so many of a colour". A goal of a new kind (deliver, fill, escort) would help the middle regions too.
@@ -28,6 +29,7 @@ Ordered by how much a player would notice. Sizes: S hours, M a day or two, L mor
 ## Not checked yet
 - Nobody has heard the music, effects or voices; they were measured (level, clipping, tuning), not listened to.
 - No real phone or tablet, no Safari, no screen reader. Chromium ran on a real graphics chip, Firefox on software graphics in CI.
+- The clean-up of sounds between screens, and an update arriving while somebody plays: read in the code, no test of their own.
 - Whether people laugh. The Portuguese has been reviewed, but not by a room full of Portuguese grandmothers.
 
 ## Not planned

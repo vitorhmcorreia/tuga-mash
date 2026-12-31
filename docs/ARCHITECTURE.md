@@ -21,6 +21,7 @@ moves and steps, and returns events. Everything else listens.
 | `src/audio/` | instruments, tunes, sequencer, effects, voices |
 | `src/game/` | screens and flow, play, cast, save, daily board |
 | `src/ui/` | small DOM helpers and the stylesheet |
+| `src/pwa/` | the offline worker |
 | `src/dev/` | the pages for working on one thing at a time; not in the build |
 | `scripts/` | tuning, tests in a browser, screenshots, voices, pictures |
 
@@ -38,7 +39,7 @@ moves and steps, and returns events. Everything else listens.
 
 `scripts/tune.sh` lets the bot play every level without a limit. The limit is where the chosen share of games would have been won:
 about 94% in Lisboa, going down to about 60% on the islands, 55% on hard levels and 42% on the last ones. Stars come from the quicker games.
-`tests/balance` repeats the exercise with other seeds. It fails when a level becomes too hard, when the starred levels are not harder than the rest, or when a later region becomes a walk.
+`tests/balance` repeats the exercise with other seeds. It fails when a level becomes too hard, when from the third region on the hard levels are not harder than the rest, or when a later region becomes a walk.
 
 ### Lessons
 
@@ -46,7 +47,7 @@ A level that teaches a special piece has a small pattern of fixed pieces laid ov
 
 ## Rendering (`src/render`)
 
-**Order of a frame** (`stage.ts`): the landscape at half resolution, blurred while a board is up → the board on top in high dynamic range →
+**Order of a frame** (`stage.ts`): the landscape at half resolution (three quarters on the top tier), blurred while a board is up → the board on top in high dynamic range →
 glow, shockwaves, colour grading → people, each in a rectangle of the page, drawn last so that they stand in front.
 
 - `kit.ts` builds models: rounded boxes, lathes, tubes, puffs, painted per vertex and merged into one mesh. `toy.ts` is the single
@@ -80,10 +81,10 @@ recording is mumbled by a synthesiser: Gary's English, and Mimosa, who is a cow.
 - `daily.ts` makes the board of the day from the date alone. There is no server.
 
 **Offline** (`src/pwa/sw.js`): pages come from the network first, everything else from the cache first. The build writes the version and the list of files into
-the worker (`vite.config.ts`), which stores them when it is installed; the page then sends it the list of voices. A new version waits until the old one is closed, and only then is the old cache removed.
+the worker (`vite.config.ts`), which stores them when it is installed; the page then sends it the list of voices. A new worker waits until the old game is closed, and only then is the old cache removed. The page itself is already the new one on the next visit with a connection.
 
 **If the graphics go down**: a level is its seed plus the list of moves and when they were made (`Replay` in `play.ts`). Before reloading, that goes into `sessionStorage`; after
-reloading, the rules play it again in a moment and the level carries on.
+reloading, the rules play it again in a moment and the level carries on, lesson included. If the level had just ended, the ending is played again.
 
 **For tests**: `window.game` gives access to everything. `game.manual(true)` stops the clock and `game.run(frames, dt)` moves it, which is how screenshots are repeatable.
 

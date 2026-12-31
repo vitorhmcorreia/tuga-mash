@@ -12,7 +12,7 @@ import { boosterIcon, goalIcon, goalName } from './panels';
 
 export interface Mode { kind: 'level' | 'daily' | 'tavern'; spec: LevelSpec; region: number; place: number; title: string; teach?: string; tools: Booster[] }
 /** Everything the player did and when, enough to play the same game again. */
-export interface Replay { seed: number; tick: number; log: [tick: number, what: 'swap' | 'tap' | 'spoon' | 'slipper' | 'shuffle' | 'more', a: number, b: number][] }
+export interface Replay { seed: number; tick: number; made?: string; log: [tick: number, what: 'swap' | 'tap' | 'spoon' | 'slipper' | 'shuffle' | 'more', a: number, b: number][] }
 export interface Result { won: boolean; spare: number; score: number; orders: number; bestChain: number; goals: Goal[]; left: number[] }
 export interface PlayScreen extends Screen { sim: Sim; more(n: number): void; readonly lessonOn: boolean; hint(): [number, number] | null; relabel(): void; snap(): Replay }
 
@@ -30,7 +30,8 @@ function novelties(sim: Sim): string[] {
 export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (resume: () => void) => void, replay?: Replay): PlayScreen {
   const { stage, view, audio, save } = app, seed = replay ? replay.seed : mode.kind === 'daily' ? mode.spec.seed : (Math.random() * 2 ** 31) | 0;
   const sim = new Sim({ ...mode.spec, seed }), rng = new Rng((Math.random() * 1e9) | 0), log: Replay['log'] = replay?.log ?? [];
-  if (replay) { let n = 0; for (;;) { while (n < log.length && log[n]![0] <= sim.tick) { const [, w, a, b] = log[n++]!; if (w === 'swap') sim.swap(a, b); else if (w === 'tap') sim.tap(a); else if (w === 'spoon') sim.spoon(a); else if (w === 'slipper') sim.slipper(a); else if (w === 'shuffle') sim.shuffleNow(); else sim.addMoves(a); } if (sim.tick >= replay.tick) break; sim.step(); sim.events = []; } }
+  if (replay) { let n = 0; for (;;) { while (n < log.length && log[n]![0] <= sim.tick) { const [, w, a, b] = log[n++]!; if (w === 'swap') sim.swap(a, b); else if (w === 'tap') sim.tap(a); else if (w === 'spoon') sim.spoon(a); else if (w === 'slipper') sim.slipper(a); else if (w === 'shuffle') sim.shuffleNow(); else sim.addMoves(a); } if (sim.tick >= replay.tick) break; sim.step(); const ended = sim.phase !== 'play' && n >= log.length; sim.events = ended ? sim.events.filter((e) => e.k === 'winning' || e.k === 'lost') : []; if (ended) break; } } // an ending is played again from its first moment
+  let mine = false; // the player asked for this shuffle
   const did = (w: Replay['log'][number][1], a = 0, b = 0) => { log.push([sim.tick, w, a, b]); };
   app.setPlace(mode.place); app.cast.cut(); app.cast.light(null); stage.focus = 0.15; view.group.visible = true; view.build(sim, mode.region); audio.music(mode.kind === 'tavern' ? 'tavern' : mode.region);
 
@@ -54,12 +55,12 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
   const note = (text: string | null) => { line?.remove(); line = null; if (!text) return; line = h('div.hintline', { role: 'status' }, text); const r = view.rect; line.style.top = `${Math.max(6, r.y + r.h * 0.02)}px`; line.style.left = `${r.x + r.w / 2}px`; el.append(line); };
   /** A short message that goes away by itself. */
   const tell = (text: string, ms = 1500) => { note(text); const l = line; setTimeout(() => { if (line === l) note(armed ? t(`${armed}_d` as Key) : null); }, ms); };
-  const nameAt = (i: number) => { const p = sim.grid[i]; return [p ? (p.color >= 0 ? t(`p_${COLOR_KEYS[p.color as 0]}` as Key) : t(`n_${p.special ?? p.block ?? 'cod'}` as Key)) : '', sim.net[i] ? t('n_netted') : '', sim.fog[i] ? t('n_fogged') : ''].filter(Boolean).join(', '); };
+  const nameAt = (i: number) => { const p = sim.grid[i]; return [p ? (p.color >= 0 ? t(`p_${COLOR_KEYS[p.color as 0]}` as Key) : t(`n_${p.special ?? p.block ?? 'cod'}` as Key)) : '', p?.block === 'crate' && p.hp > 1 ? t('n_strong') : '', sim.tile[i] ? t(sim.tile[i]! > 1 ? 'n_tile2' : 'n_tile1') : '', sim.net[i] ? t('n_netted') : '', sim.fog[i] ? t('n_fogged') : ''].filter(Boolean).join(', '); };
   const arm = (b: Booster | null) => {
     if (over || sim.phase !== 'play') return; audio.sfx('tap');
     if (b === armed || !b) { armed = null; note(null); view.aim = -1; drawTools(); return; }
     if (!save.boosters[b]) { armed = null; tell(t('none_left'), 1800); drawTools(); return; }
-    if (b === 'shuffle') { armed = null; if (sim.shuffleNow()) { log.push([sim.tick, 'shuffle', 0, 0]); if (lesson?.key === 'shuffle') endLesson(); save.boosters.shuffle--; app.count('shuffled'); app.keep(); lastTouch = T; view.hint = null; } drawTools(); return; }
+    if (b === 'shuffle') { armed = null; if (sim.shuffleNow()) { mine = true; log.push([sim.tick, 'shuffle', 0, 0]); if (lesson?.key === 'shuffle') endLesson(); save.boosters.shuffle--; app.count('shuffled'); app.keep(); lastTouch = T; view.hint = null; } drawTools(); return; }
     armed = b; view.sel = -1; note(t(`${b}_d` as Key)); drawTools();
   };
 
@@ -87,8 +88,8 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
   const best = (): [number, number] | null => { if (sim.busy || sim.phase !== 'play') return null; const m = lesson?.step === 'make' ? findMaking(lesson.key) : null; if (m) return m; const c = chooseMove(sim, { skill: 1, look: 0 }, rng); return c ? [c.a, c.b] : null; };
   const teach = (key: string) => {
     const tool = TOOL_LESSONS.includes(key), text = h('span', {}, t(`teach_${key}` as Key));
-    lesson = { key, step: LESSON_MAKES[key] ? 'make' : 'free', text, box: h('div.sign.lesson', { role: 'status' }, h('img', { src: app.icons[LESSON_ART[key]!], alt: '' }), text), hand: null, move: null, t: 0 }; el.append(lesson.box);
-    if (tool) { app.give(key as Booster); app.keep(); drawTools(); toolEls.get(key as Booster)?.b.classList.add('want'); } else tools.classList.add('teach');
+    lesson = { key, step: !LESSON_MAKES[key] ? 'free' : replay?.made === key ? 'wait' : 'make', text, box: h('div.sign.lesson', { role: 'status' }, h('img', { src: app.icons[LESSON_ART[key]!], alt: '' }), text), hand: null, move: null, t: 0 }; el.append(lesson.box);
+    if (tool) { if (!save.seen.includes(`lent:${key}`)) { save.seen.push(`lent:${key}`); app.give(key as Booster); app.keep(); } drawTools(); toolEls.get(key as Booster)?.b.classList.add('want'); } else tools.classList.add('teach');
     place(); app.cast.feel('avo', 'happy', 3);
   };
   /** The piece has been made: now show what it is for. */
@@ -137,7 +138,7 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
       case 'blockHit': audio.sfx(e.block, { v: e.hp }); if (e.block === 'crate') app.count('crate'); if (e.block === 'roaster') app.count('chestnut'); if (e.block === 'car' && Math.random() < 0.18) say('car'); break;
       case 'tile': audio.sfx(e.left ? 'tile' : 'tileUp'); break; case 'net': audio.sfx('net'); app.count('net'); break; case 'fog': audio.sfx('fog'); break; case 'cod': audio.sfx('cod'); say('cod'); break;
       case 'spread': audio.sfx('spread'); if (Math.random() < 0.3) say('paper'); sim.goals.forEach((g, i) => { if (g.kind === 'paper') { shown[i] = sim.goalLeft(g); drawGoal(i); } }); break;
-      case 'hop': audio.sfx('hop'); break; case 'shuffle': audio.sfx('shuffle'); if (log[log.length - 1]?.[1] !== 'shuffle' || log[log.length - 1]![0] !== sim.tick) tell(t('no_moves')); break;
+      case 'hop': audio.sfx('hop'); break; case 'shuffle': audio.sfx('shuffle'); if (!mine) tell(t('no_moves')); mine = false; break;
       case 'moves': movesNo.textContent = String(e.left); moves.classList.toggle('few', e.left <= 5 && sim.phase === 'play'); if (e.delta > 0) { moves.classList.remove('up'); void moves.offsetWidth; moves.classList.add('up'); } if (e.left === 5 && !lowSaid && sim.phase === 'play') { lowSaid = true; say('low', true); audio.sfx('low'); } break;
       case 'settle': {
         audio.intensity(0); const n = e.chain + (combo ? 2 : 0) + (e.cleared > 30 ? 2 : e.cleared > 18 ? 1 : 0);
@@ -175,7 +176,7 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
   const scr: PlayScreen = {
     el, sim, get lessonOn() { return !!lesson; }, hint: best,
     relabel() { movesName.textContent = t('moves'); goalCap.textContent = t('goal'); drawGoals(); for (const [b, e] of toolEls) { e.b.title = t(b); e.b.setAttribute('aria-label', `${t(b)}. ${t(`${b}_d` as Key)}`); } if (lesson) lesson.text.textContent = t(`${lesson.step === 'use' ? 'use' : 'teach'}_${lesson.key}` as Key); note(null); place(); },
-    snap: () => ({ seed: seed!, tick: sim.tick, log }),
+    snap: () => ({ seed: seed!, tick: sim.tick, log, made: lesson && (lesson.step === 'wait' || lesson.step === 'use') ? lesson.key : undefined }),
     cancel() { press = null; view.drag = null; },
     more(n) { did('more', n); over = false; result = null; outT = -1; lowSaid = true; sim.addMoves(n); lastTouch = T; app.cast.feel('avo', 'happy', 2.4, true); },
     resize: place,

@@ -29,7 +29,7 @@ Everything is an invented parody. King Sebastian is the exception, since he has 
 A static site needs no server and costs nothing to keep. This also rules out shared leaderboards (see the backlog).
 
 ## D8. What was taken from the best (2026-12-31)
-Three games were studied. From *Royal Match*: a quiet board, one silhouette per colour, a character in the corner who reacts, moves allowed during cascades. From
+Three games were studied, through articles, guides and help pages rather than by playing them. From *Royal Match*: a quiet board, one silhouette per colour, a character in the corner who reacts, moves allowed during cascades. From
 *Candy Crush Saga*: effects that leave the board, points in the colour of the piece, shaped boards. From *Bejeweled 3*: the scene goes quiet so that
 events shine, feedback that climbs with the chain, hints without a penalty. Not taken: lives, shops, near-miss offers.
 
@@ -68,17 +68,17 @@ partials. The music starts a moment later on the first visit. *Considered:* ship
 On the map the Açores and Madeira are in a frame in the corner, as in every weather report. It is a joke the islands make themselves, and it keeps the mainland large.
 
 ## D19. The party speeds up (2026-12-31)
-Leftover moves going off is the reward, but measured on a phone it took 9 to 15 s before the result. It now starts at normal speed and accelerates; a tap makes it faster still.
+Leftover moves going off is the reward, but measured in a phone-sized window it took 9 to 15 s before the result. It now starts at normal speed and accelerates; a tap makes it faster still.
 
 ## D20. Browser tests report but do not block (2026-12-31)
-On GitHub they run with software graphics, slow and sensitive to timing. Rules, levels, types, lint and build do block a deploy.
+On GitHub they run with software graphics, slow and sensitive to timing. Rules, levels, balance, types, lint and build do block a deploy.
 
 ## D21. Lessons are set up by hand and ask for two moves (2026-12-31)
 The first version explained a piece in words over a random board. Measured over 300 boards, the rooster could be made in only 15% of them, and any move dismissed the lesson. Now the
 board always contains the move, only that move counts, and the player then uses the piece. *Considered:* waiting until a player makes one by chance, which may be ten levels later.
 
 ## D22. A level survives a graphics crash by being replayed (2026-12-31)
-Phones take the graphics away when memory is short. Since the rules are deterministic (D9), seed and moves are enough to rebuild the level. *Considered:* storing the state of the board, which would need a
+Phones take the graphics away when memory is short. Since the rules are deterministic (D9), seed and moves are enough to rebuild the level. A crash in the final fireworks plays them again, so the win counts. *Considered:* storing the state of the board, which would need a
 format that has to be kept in step with the rules.
 
 ## D23. Avó calls everybody "meu amor" (2026-12-31)
@@ -88,7 +88,7 @@ The first script said "filho" and "neto". That left out half the players. *Consi
 They were in English at first, because Gary is. In a conversation that works; on a level card a child or a grandparent simply gets no joke.
 
 ## D25. A new version waits until the old one is closed (2026-12-31)
-The offline worker does not take over a running game. Nobody loses a file in the middle of a level; the price is that an update arrives one visit later. *Considered:* updating at once, which deleted
+The offline worker does not take over a running game, and the old cache stays until that game is closed, so nobody loses a file in the middle of a level. The page itself comes from the network first: with a connection, the next visit already plays the new version. *Considered:* updating at once, which deleted
 files that an open tab still needed.
 
 ## D26. The first tap on a special piece only picks it up when another is next to it (2026-12-31)

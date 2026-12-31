@@ -115,10 +115,10 @@ export class Flow {
   }
   private start(i: number, replay?: Replay) { const { app } = this, m = this.mode(i), l = LEVELS[i]!; this.now = { kind: 'level', i }; void app.go(() => play(app, m, (r) => (r.won ? this.won(i, r) : this.lost(l.id, r, () => this.start(i))), (res) => this.pause(res, () => this.start(i), () => this.toMap()), replay), m.title); }
   /** What is being played, so that it can be picked up again if the graphics go down. */
-  private now: { kind: 'level' | 'daily' | 'tavern'; i: number } | null = null;
-  remember() { const s = this.app.screen as PlayScreen | null; if (this.now && s?.snap && s.sim.phase === 'play') try { sessionStorage.setItem('tuga-mash-resume', JSON.stringify({ ...this.now, replay: s.snap() })); } catch { /* start over instead */ } }
+  private now: { kind: 'level' | 'daily' | 'tavern'; i: number; day?: string } | null = null;
+  remember() { const s = this.app.screen as PlayScreen | null; if (this.now && s?.snap && !(s.sim.phase === 'won' && document.querySelector('.result'))) try { sessionStorage.setItem('tuga-mash-resume', JSON.stringify({ ...this.now, replay: s.snap() })); } catch { /* start over instead */ } }
   resume(): boolean {
-    try { const s = sessionStorage.getItem('tuga-mash-resume'); sessionStorage.removeItem('tuga-mash-resume'); if (!s) return false; const q = JSON.parse(s) as { kind: string; i: number; replay: Replay }; if (q.kind === 'level') this.start(q.i, q.replay); else if (q.kind === 'daily') this.playDaily(q.replay); else this.playTavern(q.replay); return true; } catch { return false; }
+    try { const s = sessionStorage.getItem('tuga-mash-resume'); sessionStorage.removeItem('tuga-mash-resume'); if (!s) return false; const q = JSON.parse(s) as { kind: string; i: number; day?: string; replay: Replay }; if (q.kind === 'level') this.start(q.i, q.replay); else if (q.kind === 'daily') this.playDaily(q.replay, q.day); else this.playTavern(q.replay); return true; } catch { return false; }
   }
 
   private pause(resume: () => void, again: () => void, quit: () => void) {
@@ -158,8 +158,8 @@ export class Flow {
     const c = app.card([h('span.kick', { class: q.hard ? `h${q.hard}` : '' }, `${date}${q.hard ? ` · ${t(q.hard > 1 ? 'hard2' : 'hard1')}` : ''}`), h('h2', {}, t('daily')), h('p.quip', {}, done ? t('daily_done') : t('daily_sub')), done ? h('div', { style: 'font-size:2em' }, starRow(d.stars)) : h('div.cloth', {}, goalRow(app, s.goals, (g) => s.goalLeft(g))), gap <= 1 && d.streak > 0 ? h('p', {}, d.streak > 1 ? t('streak', { n: d.streak }) : t('streak1')) : null,
       h('div.acts', {}, done ? app.btn(t('share'), () => this.share(), '.blue', 'share') : null, app.btn(done ? t('again') : t('start'), () => { c.shut(); this.playDaily(); }, done ? '.plain' : '.big.green.main', 'play'))], { close: () => {}, label: t('daily') });
   }
-  private playDaily(replay?: Replay) {
-    const { app } = this, d = app.save.daily, day = today(), gap = d.last ? daysBetween(d.last, day) : 99, done = gap === 0, q = dailySpec(day), start = () => this.playDaily(); this.now = { kind: 'daily', i: 0 };
+  private playDaily(replay?: Replay, day = today()) {
+    const { app } = this, d = app.save.daily, gap = d.last ? daysBetween(d.last, day) : 99, done = gap === 0, q = dailySpec(day), start = () => this.playDaily(); this.now = { kind: 'daily', i: 0, day };
     void app.go(() => play(app, { kind: 'daily', spec: q.spec, region: q.region, place: q.region, title: t('daily'), tools: TOOLS }, (r) => {
       if (!r.won) { this.lost('daily', r, start, () => this.toTitle()); return; }
       const n = r.spare >= q.stars[1] ? 3 : r.spare >= q.stars[0] ? 2 : 1; let gift: Booster | null = null;

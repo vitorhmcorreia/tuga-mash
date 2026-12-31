@@ -8,7 +8,7 @@ a few little things". They are in eight different regions. You have a tram.
 It runs in a browser on phones and computers, in European Portuguese and English, works offline once it has loaded (the voices follow in the background),
 and has no adverts, no purchases, no accounts, no lives and no timers.
 
-![A heart-shaped board in Minho, in the middle of a combo](docs/img/play.jpg)
+![A heart-shaped board in Minho](docs/img/play.jpg)
 
 ## What is in it
 
@@ -24,7 +24,7 @@ and has no adverts, no purchases, no accounts, no lives and no timers.
 ![Sunday lunch](docs/img/lunch.jpg)
 
 Everything you see and hear is made by code in this repository: models, textures, landscapes, music and sound effects.
-The exceptions are the two fonts and the synthetic voice (see *Credits*). All people, places of business and brands are invented.
+The exceptions are the two fonts and the synthetic voice (see *Credits*). All people, businesses and brands are invented, except King Sebastian, who is still expected.
 
 ## Run it
 
@@ -38,7 +38,7 @@ npm run build      # into dist/
 |---|---|
 | `npm test` | rules, all 80 levels, lessons, saves, tunes, tuning of the instruments |
 | `npm run balance` | a bot plays every level with seeds the tuner never saw (about 10 s) |
-| `npm run e2e` | builds, then plays with a real mouse and keyboard (`BROWSER=firefox`, `SIZE=1366x700`, `URL=…`) |
+| `npm run e2e` | builds, plays level 1 with a real mouse and keyboard, then opens the other modes, regions and cards (`BROWSER=firefox`, `SIZE=1366x700`, `URL=…`) |
 | `npm run lint`, `npm run typecheck` | the code |
 | `node scripts/perf.mjs <url>` | real frame times in every place |
 | `scripts/tune.sh [games]` | sets the move limits again after changing a rule or a level ([Bun](https://bun.sh)) |
@@ -58,5 +58,6 @@ Pages for working on one thing at a time (with `npm run dev`): `gallery.html`, `
 - Fonts: [Lilita One](https://fonts.google.com/specimen/Lilita+One) and [Baloo 2](https://fonts.google.com/specimen/Baloo+2), SIL Open Font License.
 - Voice: spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl) with the `pt_PT-tugão-medium` voice, whose training recordings are CC0; pitched per character.
 - Rendering: [three.js](https://threejs.org), MIT.
+- The build puts the full licence texts of these in `licenses.txt`.
 
 Code and artwork: [MIT](LICENSE).
