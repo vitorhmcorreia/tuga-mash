@@ -97,14 +97,14 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
   };
 
   // ---------------------------------------------------------------- what happened
-  let T = 0, acc = 0, lastTouch = 0, over = false, held = false, slow = 0, slowTo = 1, speed = 1, outT = -1, spare = 0, chainMade = 0, combo = false, result: Result | null = null, focusT = 0, started = false, lowSaid = false;
+  let T = 0, acc = 0, lastTouch = 0, over = false, held = false, slow = 0, slowTo = 1, speed = 1, outT = -1, spare = 0, combo = false, result: Result | null = null, focusT = 0, started = false, lowSaid = false;
   const buzz = (n: number | number[]) => { if (save.set.buzz && 'vibrate' in navigator) navigator.vibrate(n); };
   const stopFor = (sec: number, to: number) => { if (save.set.calm) return; slow = sec; slowTo = to; };
   const on = (e: SimEvent) => {
     view.on(e);
     switch (e.k) {
       case 'swap': audio.sfx(e.ok ? 'swap' : 'bad'); if (e.ok) { combo = false; if (lesson) endLesson(); } break;
-      case 'match': audio.sfx('match', { chain: e.chain, color: e.color, n: e.cells.length }); chainMade += 1; app.save.count[`c${e.color}`] = (app.save.count[`c${e.color}`] ?? 0) + e.cells.length; if (e.made) { app.count(e.made.startsWith('tram') ? 'tram' : e.made); audio.sfx('made', { chain: e.chain }); if (e.made === 'rooster') say('great'); } audio.intensity(Math.min(1, e.chain / 6)); if (e.chain > 2) buzz(8 + e.chain * 3); break;
+      case 'match': audio.sfx('match', { chain: e.chain, color: e.color, n: e.cells.length }); app.save.count[`c${e.color}`] = (app.save.count[`c${e.color}`] ?? 0) + e.cells.length; if (e.made) { app.count(e.made.startsWith('tram') ? 'tram' : e.made); audio.sfx('made', { chain: e.chain }); if (e.made === 'rooster') say('great'); } audio.intensity(Math.min(1, e.chain / 6)); if (e.chain > 2) buzz(8 + e.chain * 3); break;
       case 'land': audio.sfx('land', { v: e.v }); break;
       case 'tram': audio.sfx('tram'); buzz(18); break; case 'drum': audio.sfx('drum', { v: e.r }); buzz(e.r > 2 ? [40, 20, 60] : 28); stopFor(e.r > 2 ? 0.12 : 0.045, 0.12); break;
       case 'gull': audio.sfx('gull'); if (Math.random() < 0.12) say('gull'); break; case 'gullHit': audio.sfx('gullHit'); break;
@@ -117,7 +117,7 @@ export function play(app: App, mode: Mode, end: (r: Result) => void, pause: (res
       case 'moves': movesNo.textContent = String(e.left); moves.classList.toggle('few', e.left <= 5 && sim.phase === 'play'); if (e.delta > 0) { moves.classList.remove('up'); void moves.offsetWidth; moves.classList.add('up'); } if (e.left === 5 && !lowSaid && sim.phase === 'play') { lowSaid = true; say('low', true); audio.sfx('low'); } break;
       case 'settle': {
         audio.intensity(0); const n = e.chain + (combo ? 2 : 0) + (e.cleared > 30 ? 2 : e.cleared > 18 ? 1 : 0);
-        app.save.count.chain = Math.max(app.save.count.chain ?? 0, e.chain); if (n >= 3 && sim.phase === 'play') { const k = Math.min(PRAISE.length - 1, n - 3); praise(tx(PRAISE[k]!), k > 3 ? 'l3' : k > 1 ? 'l2' : ''); audio.sfx('praise', { v: k }); say(k > 2 ? 'great' : 'good'); } combo = false; chainMade = 0; break;
+        app.save.count.chain = Math.max(app.save.count.chain ?? 0, e.chain); if (n >= 3 && sim.phase === 'play') { const k = Math.min(PRAISE.length - 1, n - 3); praise(tx(PRAISE[k]!), k > 3 ? 'l3' : k > 1 ? 'l2' : ''); audio.sfx('praise', { v: k }); say(k > 2 ? 'great' : 'good'); } combo = false; break;
       }
       case 'order': drawGoals(); note(t('order_up', { n: e.bonus })); setTimeout(() => !armed && note(null), 1500); audio.sfx('order'); lowSaid = false; app.cast.feel('avo', 'happy', 2, true); break;
       case 'delivery': audio.sfx('crate', { v: 3 }); note(t('delivery')); setTimeout(() => !armed && note(null), 1500); break;

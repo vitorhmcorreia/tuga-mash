@@ -462,7 +462,7 @@ export class BoardView {
     if (this.drag && this.drag.i === i && p.state === 'idle') { gx += this.drag.dx; gy += this.drag.dy; }
     if (this.hint && p.state === 'idle' && (i === this.hint[0] || i === this.hint[1])) { const o = this.hint[0] === i ? this.hint[1] : this.hint[0], w = Math.max(0, Math.sin(T * 5)) * 0.13; if (o !== i) { gx += ((o % this.sim.w) - p.x) * w; gy += (((o / this.sim.w) | 0) - p.y) * w; } l.r = Math.sin(T * 10) * 0.08; }
     const big = p.size === 2, o = big ? 0.5 : 0;
-    let x = this.X(gx) + o, y = this.Y(gy) - o, z = 0.1, sx = (1 - l.s * 0.5) * 1.05, sy = (1 + l.s) * 1.05, rz = l.r, ry = 0, glow = 0, flash = 0, fade = 1, gray = 0;
+    let x = this.X(gx) + o, y = this.Y(gy) - o, z = 0.1, sx = (1 - l.s * 0.5) * 1.05, sy = (1 + l.s) * 1.05, rz = l.r, ry = 0, glow = 0, flash = 0, fade = 1;
     const speed = p.state === 'fall' ? p.vel : 0;
     sx -= speed * 0.22; sy += speed * 0.32;
     if (this.intro < 0.9) { const k = Math.min(1, Math.max(0, (this.intro - (p.x + p.y) * 0.022) / 0.42)); const b = k <= 0 ? 0 : back(k); sx *= b; sy *= b; }
@@ -504,7 +504,7 @@ export class BoardView {
     if (y > this.Y(top) + 1.1) return;
     if (sx <= 0.01) return;
     this.shadow(x + 0.05 * (big ? 2 : 1), y - 0.1 - z * 0.25, (big ? 2.05 : 1.02) * Math.min(1.1, sx), fade > 1 ? 0 : 0.5);
-    this.put(name, x, y, z, sx, sy, rz, ry, 0, glow, flash, fade, gray);
+    this.put(name, x, y, z, sx, sy, rz, ry, 0, glow, flash, fade);
   }
   dying = new Map<number, number>();
   private colTop(p: Piece): number { let y = p.y; while (y > 0 && this.sim.playable[this.sim.idx(p.x, y - 1)]) y--; return y; }

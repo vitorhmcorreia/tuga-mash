@@ -32,12 +32,12 @@ export function lunch(done: boolean[], fresh = -1): Place & { people: Map<Who, P
   p.put(P.hills(70, 40, (x, z) => Math.max(0, -z - 9) * 0.22 * (0.6 + noise(x * 0.15, z * 0.15)), (x, z) => (z > -5.5 && Math.abs(x) < 13 ? mix('#d9b98c', '#ecd6b0', noise(x * 2, z * 2)) : mix('#5fae48', '#a9d862', noise(x * 0.5, z * 0.5)))), [0, 0, -6]);
   p.put(P.house({ w: 9, h: 3.4, d: 3, wall: '#fffaf0', roof: '#d9653b', band: '#1f6fd0', rows: 1, cols: 6, seed: 2, chimney: true, door: '#0b6b3a' }), [-4, 0, -6.4]); p.put(P.house({ w: 4, h: 4.6, d: 3, wall: '#ffe2a8', roof: '#d9653b', rows: 2, cols: 2, seed: 5, balcony: true }), [5.4, 0, -6.8]);
   // Vine over the table
-  for (const x of [-9, -3, 3, 9]) for (const z of [-2.9, 2.2]) p.ground.add(cyl(0.09, 0.11, 5.0, 8), '#8a5a34', { at: [x, 2.5, z] });
+  for (const [x, z] of [[-9, -2.9], [-3.24, -2.9], [3.24, -2.9], [9, -2.9], [-9, 2.2], [9, 2.2]] as const) p.ground.add(cyl(0.09, 0.11, 5.0, 8), '#8a5a34', { at: [x, 2.5, z] });
   for (const z of [-2.9, 2.2]) p.ground.add(box(18.8, 0.14, 0.16, 0.03, 1), '#8a5a34', { at: [0, 5.0, z] }); for (let i = 0; i < 13; i++) p.ground.add(box(0.1, 0.1, 5.6, 0.02, 1), '#9c6a3e', { at: [-9 + i * 1.5, 5.12, -0.35] });
   for (let i = 0; i < 120; i++) { const x = -9.3 + noise(i, 1.5) * 18.6 + Math.sin(i * 7) * 1.2, z = -2.8 + ((i * 37) % 53) / 53 * 5; if (i % 5 === 0) for (let j = 0; j < 9; j++) p.ground.add(ball(0.085, 7), '#6a2f9a', { at: [x + Math.cos(j * 2.4) * 0.1 * (1 - j / 10), 4.95 - j * 0.055, z + Math.sin(j * 2.4) * 0.1 * (1 - j / 10)], rough: 0.2 }); else p.ground.add(ball(0.3, 7), mix('#3f8a34', '#9ad24e', noise(i, 4)), { at: [x, 5.16 + noise(i, 9) * 0.16, z], scale: [1.2, 0.3, 1], rough: 0.85, sway: 0.03 }); }
   p.put(P.garland(17, 0.55, 3), [0, 4.85, 2.3]);
   // Table and cloth
-  p.ground.add(warp(new THREE.BoxGeometry(17.4, 0.1, 2.5, 116, 1, 17), (q) => { void q; }), (q) => ((Math.floor(q.x / 0.3 + 100) + Math.floor(q.z / 0.3 + 100)) % 2 ? '#ffffff' : '#e23a44'), { at: [0, 1.32, 0.35], rough: 0.8, face: true });
+  p.ground.add(warp(new THREE.BoxGeometry(17.4, 0.1, 2.4, 116, 1, 16), (q) => { void q; }), (q) => ((Math.floor(q.x / 0.3 + 100) + Math.floor(q.z / 0.3 + 100)) % 2 ? '#ffffff' : '#e23a44'), { at: [0, 1.32, 0.35], rough: 0.8, face: true });
   p.ground.add(warp(new THREE.BoxGeometry(17.4, 0.62, 0.05, 116, 4, 1), (q) => { q.z += Math.sin(q.x * 5) * 0.06 * (0.31 - q.y); }), (q) => ((Math.floor(q.x / 0.3 + 100) + Math.floor(q.y / 0.155 / 2 + 100)) % 2 ? '#ffffff' : '#e23a44'), { at: [0, 1.03, 1.6], rough: 0.8, face: true });
   for (const x of [-7.5, -2.5, 2.5, 7.5]) p.ground.add(box(0.2, 1.2, 0.2, 0.02, 1), '#8a5a34', { at: [x, 0.6, 0.9] });
   const chair = () => { const k = new Kit(); k.add(box(1.0, 0.12, 0.8, 0.04, 1), '#c9752c', { at: [0, 0.8, 0] }); for (const s of [-1, 1]) k.add(box(0.1, 2.0, 0.1, 0.03, 1), '#a85a1c', { at: [s * 0.45, 1.2, -0.36] }); for (const y of [1.45, 1.75, 2.05]) k.add(box(0.9, 0.14, 0.06, 0.03, 1), '#c9752c', { at: [0, y, -0.36] }); return k.done(); };
@@ -52,6 +52,6 @@ export function lunch(done: boolean[], fresh = -1): Place & { people: Map<Who, P
   const X = [-1.6, -4.6, 1.7, -7.0, 4.4, 7.2, -3.1, 5.9]; done.forEach((d, i) => { if (!d) return; const g = dish(i), at: [number, number, number] = [X[i]!, 1.37, 0.5 + (i % 2) * 0.35]; if (i === fresh) p.mover(g, (m, _t, dt) => { m.userData.a = (m.userData.a ?? 0) + dt; const e = Math.min(1, m.userData.a / 0.9); m.position.set(at[0], at[1] + (1 - e) ** 2 * 5 + (e === 1 ? 0 : 0), at[2]); m.rotation.y = (1 - e) * 5; m.scale.setScalar(0.4 + 0.6 * e); }); else p.put(g, at); });
   for (const x of [-8.3, 0.2, 8.4]) { p.put(basil(), [x, 1.75, 0.9], 0, 0.8); } const bottle = lathe([[0, 0], [0.13, 0], [0.13, 0.42], [0.05, 0.6], [0.05, 0.78], [0, 0.78]], 14); for (const x of [-5.9, -0.7, 3.2, 8.9]) p.ground.add(bottle.clone(), (q) => (q.y > 0.7 ? '#c8202f' : '#1f5a34'), { at: [x, 1.37, 0.1], rough: 0.03 });
   p.clouds(5, 13, -40, 7); p.birds(3, 8, -6); p.drift(40, '#fff3b0', 0.08, 0.1, 0.25, 1.2);
-  p.cam.pos.set(0, 4.5, 13); p.cam.look.set(0, 2.2, 0); p.cam.fov = 36;
+  p.cam.pos.set(0, 4.3, 12.4); p.cam.look.set(0, 2.55, 0); p.cam.fov = 36;
   p.finish(); return p;
 }

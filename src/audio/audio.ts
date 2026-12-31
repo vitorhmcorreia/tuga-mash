@@ -1,4 +1,4 @@
-import { drum, hz, isLooped, render, type Drum, type Inst } from './instruments';
+import { drum, hz, isLooped, partials, render, voices, type Drum, type Inst } from './instruments';
 import { chord, parse, SCALE, TUNES, type Tune } from './tunes';
 import type { Who } from '../content/story';
 
@@ -8,19 +8,28 @@ interface Opt { chain?: number; color?: number; n?: number; v?: number }
 const MUMBLE: Record<Who, [number, number, number]> = { avo: [330, 9, 1.1], amilcar: [120, 7, 0.9], fernanda: [360, 10.5, 1.25], jean: [165, 9.5, 1.1], celeste: [270, 8, 1], jaquim: [105, 6, 0.85], chico: [115, 4, 0.8], gary: [150, 8, 1.05], mimosa: [120, 1, 1], rei: [190, 7, 1.15] };
 
 /** Plays one tune bar by bar into any audio context, live or offline. */
+/** Rendered notes, shared by every tune. */
+export type Notes = Map<string, AudioBuffer>;
 export class Band {
-  private notes = new Map<string, AudioBuffer>();
+  private waves = new Map<string, PeriodicWave>(); private want: Set<string> | null = null;
   base: GainNode; lead: GainNode; busy: GainNode;
   private tune: Tune | null = null; private t0 = 0; private bar = 0; private a!: ReturnType<typeof parse>; private b!: ReturnType<typeof parse>;
-  constructor(private ctx: BaseAudioContext, out: AudioNode, private air?: AudioNode) { const g = (v: number) => { const x = ctx.createGain(); x.gain.value = v; x.connect(out); return x; }; this.base = g(1); this.lead = g(1); this.busy = g(0.15); }
+  constructor(private ctx: BaseAudioContext, out: AudioNode, private air?: AudioNode, private notes: Notes = new Map()) { const g = (v: number) => { const x = ctx.createGain(); x.gain.value = v; x.connect(out); return x; }; this.base = g(1); this.lead = g(1); this.busy = g(0.15); }
   private buf(key: string, make: () => Float32Array): AudioBuffer { let b = this.notes.get(key); if (!b) { const d = make(); b = this.ctx.createBuffer(1, d.length, this.ctx.sampleRate); b.copyToChannel(d as Float32Array<ArrayBuffer>, 0); this.notes.set(key, b); } return b; }
   note(inst: Inst, midi: number, at: number, len: number, vol: number, out: AudioNode, pan = 0) {
-    const { ctx } = this, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = this.buf(`${inst}${midi}`, () => render(ctx.sampleRate, inst, midi)); let end: AudioNode = g;
-    if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); end = p; } s.connect(g); end.connect(out);
-    if (isLooped(inst)) { const a = inst === 'coro' ? 0.11 : inst === 'pifaro' ? 0.03 : 0.018, r = inst === 'coro' ? 0.22 : 0.05; s.loop = true; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + a); g.gain.setValueAtTime(vol, Math.max(at + a, at + len - r * 0.4)); g.gain.linearRampToValueAtTime(0, at + len + r); s.start(at, (midi * 0.37) % 1.5); s.stop(at + len + r + 0.02); }
-    else { g.gain.setValueAtTime(vol, at); const cut = at + Math.max(len * 1.35, inst === 'baixo' ? 0.2 : 0.16); g.gain.setValueAtTime(vol, cut); g.gain.setTargetAtTime(0, cut, 0.09); s.start(at); s.stop(cut + 0.6); }
+    const { ctx } = this; if (this.want) { if (!isLooped(inst)) this.want.add(`${inst}:${midi}`); return; }
+    at = Math.max(at, ctx.currentTime);
+    const g = ctx.createGain(); let end: AudioNode = g; if (pan) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); end = p; } end.connect(out);
+    if (isLooped(inst)) {
+      const V = voices(inst), key = `${inst}${midi}`; let w = this.waves.get(key); if (!w) { const a = partials(inst, midi); w = ctx.createPeriodicWave(a, new Float32Array(a.length)); this.waves.set(key, w); }
+      const a = inst === 'coro' ? 0.11 : inst === 'pifaro' ? 0.03 : 0.018, r = inst === 'coro' ? 0.22 : 0.05, v = (vol * 0.62) / V.detune.length ** 0.7; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + a); g.gain.setValueAtTime(v, Math.max(at + a, at + len - r * 0.4)); g.gain.linearRampToValueAtTime(0, at + len + r);
+      let lfo: GainNode | null = null; if (V.vib) { const o = ctx.createOscillator(); lfo = ctx.createGain(); lfo.gain.setValueAtTime(0, at); lfo.gain.linearRampToValueAtTime(V.vib, at + 0.35); o.frequency.value = 5.2; o.connect(lfo); o.start(at); o.stop(at + len + r + 0.02); }
+      for (const d of V.detune) { const o = ctx.createOscillator(); o.setPeriodicWave(w); o.frequency.value = hz(midi); o.detune.value = d; lfo?.connect(o.detune); o.connect(g); o.start(at + (d & 3) * 0.002); o.stop(at + len + r + 0.02); }
+    } else { const s = ctx.createBufferSource(); s.buffer = this.buf(`${inst}:${midi}`, () => render(ctx.sampleRate, inst, midi)); s.connect(g); g.gain.setValueAtTime(vol, at); const cut = at + Math.max(len * 1.35, inst === 'baixo' ? 0.2 : 0.16); g.gain.setValueAtTime(vol, cut); g.gain.setTargetAtTime(0, cut, 0.09); s.start(at); s.stop(cut + 0.6); }
   }
-  hit(d: Drum, at: number, vol: number, out: AudioNode, pan = 0) { const { ctx } = this, s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = this.buf(d, () => drum(ctx.sampleRate, d)); g.gain.value = vol; p.pan.value = pan; s.connect(g); g.connect(p); p.connect(out); s.start(at); }
+  hit(d: Drum, at: number, vol: number, out: AudioNode, pan = 0) { if (this.want) { this.want.add(d); return; } at = Math.max(at, this.ctx.currentTime); const { ctx } = this, s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = this.buf(d, () => drum(ctx.sampleRate, d)); g.gain.value = vol; p.pan.value = pan; s.connect(g); g.connect(p); p.connect(out); s.start(at); }
+  /** Which strings and drums a tune needs, found by playing it through without a sound. */
+  needs(tune: Tune): string[] { this.want = new Set(); this.start(tune, this.ctx.currentTime); this.fill(this.ctx.currentTime + this.step * tune.steps * 98); const l = [...this.want]; this.want = null; this.tune = null; return l; }
   start(tune: Tune, at: number) { this.tune = tune; this.t0 = at; this.bar = 0; this.a = parse(tune.a, tune.steps); this.b = parse(tune.b, tune.steps); }
   stop() { this.tune = null; }
   get step() { const t = this.tune!; return 60 / t.bpm / (t.beat === 2 ? 2 : t.beat === 3 ? 3 : 4) * (t.beat === 4 ? 2 : t.beat === 3 ? 1.5 : 1); }
@@ -80,7 +89,16 @@ export class AudioEngine {
   music(k: Key) {
     if (!this.ctx) { this.want = k; return; } if (this.key === k) return; this.key = k; const c = this.ctx, t = c.currentTime, old = this.band;
     if (old) { for (const g of [old.base, old.lead, old.busy]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.22); } old.stop(); setTimeout(() => { for (const g of [old.base, old.lead, old.busy]) g.disconnect(); }, 2500); }
-    const tune = TUNES[String(k)]!, b = new Band(c, this.tone, this.sfxBus); for (const g of [b.base, b.lead]) { g.gain.value = tune.gain ?? 1; } b.busy.gain.value = 0; b.start(tune, t + 0.35); this.band = b; this.airs(tune.air);
+    const tune = TUNES[String(k)]!, b = new Band(c, this.tone, this.sfxBus, this.notes); b.base.gain.value = b.lead.gain.value = tune.gain ?? 1; b.busy.gain.value = 0; this.band = b; this.airs(tune.air);
+    const fx: string[] = ['bombo', 'caixa', 'ferrinhos', 'palmas', 'chocalho', 'adufe']; for (let n = 3; n < 23; n++) fx.push(`marimba:${this.penta(n)}`); for (let n = 3; n < 18; n++) fx.push(`guitarra:${this.penta(n)}`); for (let n = 3; n < 15; n++) fx.push(`cavaquinho:${this.penta(n) + 12}`); fx.push(`cavaquinho:${this.penta(8)}`);
+    this.prepare([...fx, ...b.needs(tune)], () => { if (this.band === b) b.start(tune, c.currentTime + 0.15); });
+  }
+  private notes: Notes = new Map(); private worker: Worker | null = null; private waiting: (() => void)[] = [];
+  /** Have notes worked out in the background, then carry on. */
+  private prepare(keys: string[], then: () => void) {
+    const need = keys.filter((k) => !this.notes.has(k)); if (!need.length) { then(); return; }
+    if (!this.worker) { try { this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); } catch { then(); return; } this.worker.onmessage = (e: MessageEvent<{ k: string; d: Float32Array<ArrayBuffer>; done?: boolean }>) => { if (e.data.done) { this.waiting.shift()?.(); return; } const { k, d } = e.data, b = this.ctx!.createBuffer(1, d.length, this.ctx!.sampleRate); b.copyToChannel(d, 0); this.notes.set(k, b); }; this.worker.onerror = () => { for (const f of this.waiting.splice(0)) f(); }; }
+    this.waiting.push(then); this.worker.postMessage({ sr: this.ctx!.sampleRate, keys: [...new Set(need)] });
   }
   private airs(k?: string) {
     const c = this.ctx!, t = c.currentTime; if (this.sea) { this.sea.g.gain.setTargetAtTime(0, t, 0.4); const o = this.sea; setTimeout(() => o.g.disconnect(), 2500); this.sea = null; } if (k !== 'mar' && k !== 'vento') return;

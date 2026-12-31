@@ -44,6 +44,12 @@ async function start() {
   const frame = (now: number) => { requestAnimationFrame(frame); if (manual) return; const ms = now - last; last = now; stage.pace(ms); app.tick(Math.min(0.05, ms / 1000)); };
   requestAnimationFrame(frame);
   Object.assign(window, { game: { app, flow, stage, view, save, manual: (b: boolean) => { manual = b; last = performance.now(); }, run: (n: number, dt = 1 / 60) => { for (let i = 0; i < n; i++) app.tick(dt); } } });
-  if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && import.meta.env.PROD) keepOffline();
+}
+/** Once things are quiet, hand the service worker everything the game uses, voices included, so that it also works on the train. */
+function keepOffline() {
+  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then((r) => setTimeout(() => {
+    void fetch('./voice/index.json').then((x) => x.json()).catch(() => []).then((ids: string[]) => r.active?.postMessage({ keep: [...new Set([...performance.getEntriesByType('resource').map((e) => e.name), ...ids.map((i) => new URL(`./voice/${i}.mp3`, location.href).href)])] }));
+  }, 9000)).catch(() => {});
 }
 start().catch((e: unknown) => { console.error(e); fail(t('no_webgl')); });

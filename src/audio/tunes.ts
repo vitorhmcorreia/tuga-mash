@@ -17,16 +17,16 @@ export const TUNES: Record<string, Tune> = {
   1: { bpm: 122, steps: 8, beat: 4, key: 65, lead: ['concertina', 'concertina'], comp: 'cavaquinho', strum: '..x.x.x.', bass: '1...5...', drums: { bombo: 'x...x...', caixa: '..x...x.' }, busy: { ferrinhos: 'x.x.x.x.', caixa: '..xxx.xx' },
     a: "3-3455-- 6-5-3--. 2-2344-- 5-4-2--. 3-3455-- 1'-7-6--. 5-6-7-2'- 1'------.", ca: 'F Bb C7 C7 F Bb C7 F', b: "6-6-6-1'- 7-6-5--. 5-5-5-7- 6-5-3--. 6-6-6-1'- 2'-1'-6--. 5-4-3-2- 1------.", cb: 'Bb F C7 F Bb Gm C7 F' },
   // Minho: a vira, three steps and turn
-  2: { bpm: 184, steps: 6, beat: 3, key: 67, lead: ['concertina', 'pifaro'], comp: 'cavaquinho', strum: '.xx.xx', bass: '1..5..', drums: { bombo: 'x..x..', castanhola: '..x.xx' }, busy: { ferrinhos: 'x..x..', caixa: 'x.xx.x' },
+  2: { gain: 0.8, bpm: 184, steps: 6, beat: 3, key: 67, lead: ['concertina', 'pifaro'], comp: 'cavaquinho', strum: '.xx.xx', bass: '1..5..', drums: { bombo: 'x..x..', castanhola: '..x.xx' }, busy: { ferrinhos: 'x..x..', caixa: 'x.xx.x' },
     a: "5-5345 6-53-. 5-5345 4-22-. 4-4234 5-42-. 7,-1234 3--1-.", ca: 'G G G D7 D7 D7 D7 G', b: "1'-1'765 6-1'5-. 5-5432 3-51-. 1'-1'765 6-1'2'-. 1'-7654 1'----.", cb: 'C G D7 G C C D7 G' },
   // Nazaré: a waltz that rocks like a boat
-  3: { bpm: 138, steps: 6, beat: 2, key: 64, minor: true, lead: ['concertina', 'guitarra'], comp: 'viola', strum: '..x.x.', bass: '1.....', drums: { adufe: 'x.....', pandeireta: '..x.x.' }, busy: { caixa: '..x.xx', ferrinhos: 'x.....' }, air: 'mar',
+  3: { gain: 1.2, bpm: 138, steps: 6, beat: 2, key: 64, minor: true, lead: ['concertina', 'guitarra'], comp: 'viola', strum: '..x.x.', bass: '1.....', drums: { adufe: 'x.....', pandeireta: '..x.x.' }, busy: { caixa: '..x.xx', ferrinhos: 'x.....' }, air: 'mar',
     a: "5---43 5---1'- 7---65 5----. 4---34 6---5- 4---32 2----.", ca: 'Em Em Am Em Am Em B7 B7', b: "3'---2'1' 2'---7- 1'---76 5----. 6---1'6 5---3- 4-3-2- 1----.", cb: 'C G Am Em Am Em B7 Em' },
   // The mountains: a bagpipe over its own drone
   4: { bpm: 168, steps: 6, beat: 3, key: 69, mix: true, lead: ['gaita', 'pifaro'], comp: 'campanica', strum: 'x..x..', bass: '1..1..', drums: { bombo: 'x.....', caixa: 'x.xxxx' }, busy: { chocalho: 'x..x..', bombo: 'x..x..' }, drone: true, air: 'vento', gain: 0.85,
     a: "1-1232 3-55-. 4-3432 3-11-. 1-1232 3-56-. 5-4321 1----.", ca: 'A A G A A D G A', b: "5-5657 1'-55-. 6-6543 4-22-. 5-5657 1'-2'1'-. 7-5432 1----.", cb: 'A A D G A A G A' },
   // Alentejo: slow voices, one behind the other. Nobody is in a hurry
-  5: { bpm: 72, steps: 8, beat: 4, key: 60, lead: ['coro', 'coro'], comp: 'campanica', strum: 'x.x.x.x.', bass: '1.......', drums: { adufe: 'x.......' }, busy: { adufe2: '....x.x.', adufe: 'x...x...' }, air: 'grilos', gain: 1.1,
+  5: { bpm: 72, steps: 8, beat: 4, key: 60, lead: ['coro', 'coro'], comp: 'campanica', strum: 'x.x.x.x.', bass: '1.......', drums: { adufe: 'x.......' }, busy: { adufe2: '....x.x.', adufe: 'x...x...' }, air: 'grilos', gain: 1.45,
     a: "1---3-4- 5------. 5---4-3- 4---2--. 2---4-5- 6---5--. 4---3-2- 1------.", ca: 'C C F G7 G7 C G7 C', b: "5---1'-7- 6------. 6---7-6- 5---3--. 4---6-5- 4---3--. 2---4-2- 1------.", cb: 'C F F C F C G7 C' },
   // Algarve: a corridinho, as fast as the fingers go
   6: { bpm: 132, steps: 8, beat: 4, key: 65, lead: ['concertina', 'concertina'], comp: 'viola', strum: '..x...x.', bass: '1...5...', drums: { bombo: 'x...x...', ferrinhos: '..x...x.' }, busy: { castanhola: 'x.xxx.xx', caixa: '..x...xx' },
