@@ -72,3 +72,24 @@ Leftover moves going off is the reward, but measured on a phone it took 9 to 15 
 
 ## D20. Browser tests report but do not block (2026-12-31)
 On GitHub they run with software graphics, slow and sensitive to timing. Rules, levels, types, lint and build do block a deploy.
+
+## D21. Lessons are set up by hand and ask for two moves (2026-12-31)
+The first version explained a piece in words over a random board. Measured over 300 boards, the rooster could be made in only 15% of them, and any move dismissed the lesson. Now the
+board always contains the move, only that move counts, and the player then uses the piece. *Considered:* waiting until a player makes one by chance, which may be ten levels later.
+
+## D22. A level survives a graphics crash by being replayed (2026-12-31)
+Phones take the graphics away when memory is short. Since the rules are deterministic (D9), seed and moves are enough to rebuild the level. *Considered:* storing the state of the board, which would need a
+format that has to be kept in step with the rules.
+
+## D23. Avó calls everybody "meu amor" (2026-12-31)
+The first script said "filho" and "neto". That left out half the players. *Considered:* asking neto or neta at the start, with two sets of recordings: one more question before the fun, and still not everybody.
+
+## D24. Gary's jokes are in broken Portuguese when the game is in Portuguese (2026-12-31)
+They were in English at first, because Gary is. In a conversation that works; on a level card a child or a grandparent simply gets no joke.
+
+## D25. A new version waits until the old one is closed (2026-12-31)
+The offline worker does not take over a running game. Nobody loses a file in the middle of a level; the price is that an update arrives one visit later. *Considered:* updating at once, which deleted
+files that an open tab still needed.
+
+## D26. The first tap on a special piece only picks it up when another is next to it (2026-12-31)
+Otherwise two specials could be combined only by dragging, and tapping wasted the best move in the game. A lone special still goes off with one tap.

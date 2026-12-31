@@ -19,6 +19,7 @@ export function balance(regions: number[]) {
     console.log(rate.map((x) => `${x.id} ${Math.round(x.rate * 100)}%${x.hard ? '*' : ''}`).join('  '));
     for (const x of rate) expect(x.rate, `${x.id} is too hard`).toBeGreaterThanOrEqual(x.hard ? 0.15 : 0.4);
     const easy = rate.filter((x) => !x.hard), mean = (l: typeof rate) => l.reduce((a, x) => a + x.rate, 0) / l.length;
+    if (r > 2) expect(mean(rate), 'the later regions still ask something of the player').toBeLessThan(0.92);
     if (r > 1) expect(mean(rate.filter((x) => x.hard)), 'hard levels are harder').toBeLessThan(mean(easy));
   }, 170_000);
 }

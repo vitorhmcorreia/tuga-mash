@@ -9,7 +9,7 @@ import { Rng } from '../src/core/rng';
 
 const regions = (process.argv[2] ?? '1').split(',').map((n) => Number(n) - 1), games = Number(process.argv[3] ?? 40), out: Record<string, number[]> = {};
 /** Share of the bot's games that should be won: gentle at first, a real challenge at the end. */
-const target = (region: number, n: number, hard: number) => (hard === 2 ? 0.42 : hard === 1 ? 0.55 : region === 0 ? 0.96 : 0.9 - region * 0.035 - n * 0.006);
+const target = (region: number, n: number, hard: number) => (hard === 2 ? 0.42 : hard === 1 ? 0.55 : region === 0 ? 0.94 - n * 0.012 : 0.9 - region * 0.035 - n * 0.006);
 for (const l of LEVELS.filter((x) => regions.includes(x.region))) {
   const used: number[] = [];
   for (let g = 0; g < games; g++) {
@@ -20,7 +20,7 @@ for (const l of LEVELS.filter((x) => regions.includes(x.region))) {
   }
   used.sort((a, b) => a - b);
   const q = (p: number) => used[Math.min(used.length - 1, Math.floor(p * used.length))]!;
-  const moves = Math.max(8, Math.min(60, q(target(l.region, l.n, l.hard)) + (l.region === 0 ? 3 : 1)));
+  const moves = Math.max(8, Math.min(60, q(target(l.region, l.n, l.hard)) + (l.region === 0 && l.n < 3 ? 2 : 1)));
   out[l.id] = [moves, Math.max(1, moves - q(0.55)), Math.max(2, moves - q(0.22))];
   if (out[l.id]![2]! <= out[l.id]![1]!) out[l.id]![2] = out[l.id]![1]! + 1;
   console.log(l.id.padEnd(5), String(moves).padStart(3), 'moves', `stars ${out[l.id]![1]}/${out[l.id]![2]}`.padEnd(13), `fastest ${q(0)} median ${q(0.5)} slowest ${used.at(-1)}`, used.filter((x) => x > 90).length ? `UNFINISHED ${used.filter((x) => x > 90).length}` : '', l.title.en);

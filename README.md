@@ -5,7 +5,7 @@
 A cheeky 3D match-three trip around Portugal. Avó Lurdes is making Sunday lunch for forty people and is "only missing
 a few little things". They are in eight different regions. You have a tram.
 
-It runs in a browser on phones and computers, in European Portuguese and English, works offline after the first visit,
+It runs in a browser on phones and computers, in European Portuguese and English, works offline once it has loaded (the voices follow in the background),
 and has no adverts, no purchases, no accounts, no lives and no timers.
 
 ![A heart-shaped board in Minho, in the middle of a combo](docs/img/play.jpg)
@@ -13,11 +13,11 @@ and has no adverts, no purchases, no accounts, no lives and no timers.
 ## What is in it
 
 - **80 levels in 8 regions**: Lisboa, Porto and Douro, Minho, Nazaré, Serra and Trás-os-Montes, Alentejo, Algarve, Açores and Madeira.
-- **Five special pieces**: tram (four in a row), seagull (a square), bass drum (an L or a T), rooster (five in a row), and what happens when you put two together.
+- **Four special pieces**: tram (four in a row), seagull (a square), bass drum (an L or a T), rooster (five in a row). Then put two together.
 - **Nine kinds of trouble**: crates, broken tiles, double-parked cars, cod, nets, chestnut roasters, masked caretos, forms that multiply, fog.
 - **Dish of the day**: one board a day, the same for everybody. **The Tavern**: orders without end.
 - **A sticker album**, a family of ten characters, 90 recorded lines, 10 original tunes.
-- Mouse, touch and keyboard; a calm mode with less motion; every colour also has its own shape.
+- Mouse, touch and keyboard; a calm mode with less motion; the board and the story are read out to screen readers; every colour also has its own shape.
 
 ![Four of the eight landscapes](docs/img/places.jpg)
 ![On a phone](docs/img/phone.jpg)
@@ -36,7 +36,7 @@ npm run build      # into dist/
 
 | Command | What it checks |
 |---|---|
-| `npm test` | rules, all 80 levels, tunes, tuning of the instruments |
+| `npm test` | rules, all 80 levels, lessons, saves, tunes, tuning of the instruments |
 | `npm run balance` | a bot plays every level with seeds the tuner never saw (about 10 s) |
 | `npm run e2e` | builds, then plays with a real mouse and keyboard (`BROWSER=firefox`, `SIZE=1366x700`, `URL=…`) |
 | `npm run lint`, `npm run typecheck` | the code |

@@ -45,8 +45,12 @@ export class Sparks {
     this.mesh = new THREE.Mesh(this.geo, m);
     this.mesh.frustumCulled = false;
   }
+  private heat = 0; private at = 0;
   add(o: SparkOpt) {
-    const i = this.n++ % this.max, k = 1 + (o.glow ?? 0);
+    // Many soft lights at once share a budget, so that a big blast stays readable instead of turning white.
+    let k = 1 + (o.glow ?? 0);
+    if ((o.shape ?? 0) !== 3 && (o.size ?? 0.2) > 0.5) { this.heat *= Math.exp(-(clock.value - this.at) * 5); this.at = clock.value; k /= 1 + this.heat * 0.16; this.heat += Math.min(4, (o.size ?? 0.2) * 0.6); }
+    const i = this.n++ % this.max;
     this.a[0]!.setXYZW(i, o.x, o.y, o.z ?? 0.6, clock.value + (o.delay ?? 0));
     this.a[1]!.setXYZW(i, o.vx ?? 0, o.vy ?? 0, o.vz ?? 0, o.g ?? 0);
     this.a[2]!.setXYZW(i, o.color.r * k, o.color.g * k, o.color.b * k, o.life ?? 0.6);

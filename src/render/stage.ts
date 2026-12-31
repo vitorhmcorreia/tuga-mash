@@ -64,7 +64,7 @@ export class Stage {
         vec2 d = vUv - w.xy; d.x *= uAspect; float r = length(d), x = (r - w.z) * 14.0;
         float k = exp(-x * x) * w.w; vec2 n = d / max(r, 1e-3); n.x /= uAspect; uv -= n * k * 0.028; lit += k * 0.1; }
       vec3 c = texture2D(t, uv).rgb;
-      c += texture2D(b, uv).rgb * uBloom;
+      vec3 g = texture2D(b, uv).rgb * uBloom; c += g / (1.0 + max(g.r, max(g.g, g.b)) * 0.9); // glow adds up only so far
       c *= 1.0 + lit;
       vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * uVig;
       c = mix(c, uFlashC, uFlash);
@@ -171,7 +171,7 @@ export class Stage {
       this.us(b[3]!, b[4]!, 1);
     }
     const f = this.final.uniforms;
-    f.t!.value = this.rtMain.texture; f.b!.value = this.rtBloom[4]!.texture; f.uBloom!.value = q.bloom ? 0.9 : 0;
+    f.t!.value = this.rtMain.texture; f.b!.value = this.rtBloom[4]!.texture; f.uBloom!.value = q.bloom ? 0.8 : 0;
     this.flash = Math.max(0, this.flash - dt * 3.2);
     f.uFlash!.value = this.flash;
     this.waves = this.waves.filter((w) => (w.t += dt) < 0.7);

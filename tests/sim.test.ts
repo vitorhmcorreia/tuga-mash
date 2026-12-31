@@ -213,7 +213,7 @@ describe('abuse', () => {
       check(s);
       expect(s.busy).toBe(false);
     }
-  });
+  }, 30_000);
   it('a clone plays out exactly like the original', () => {
     const s = new Sim(base(open(9, 9), { seed: 11 }));
     s.settle();

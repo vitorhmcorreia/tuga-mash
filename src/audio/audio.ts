@@ -67,7 +67,7 @@ export class AudioEngine {
   private vol = { s: 0.8, m: 0.6, v: 0.9 };
   private sfxBus!: GainNode; private musicBus!: GainNode; private voiceBus!: GainNode; private wet!: ConvolverNode; private duck!: GainNode; private tone!: BiquadFilterNode; private meter!: AnalyserNode;
   private band: Band | null = null; private key: Key | null = null; private want: Key | null = null; private white!: AudioBuffer; private hot = 0; private hotTo = 0;
-  private last: Record<string, number> = {}; private clips = new Map<string, AudioBuffer | null>(); private voiceSrc: AudioBufferSourceNode | null = null; private voiceEnd = 0; private mum: { who: Who; until: number; next: number } | null = null; private have: Set<string> | null = null; private sea: { g: GainNode; k: string } | null = null; private samples = new Uint8Array(256); private said = 0;
+  private last: Record<string, number> = {}; private clips = new Map<string, AudioBuffer | null>(); private voiceSrc: AudioBufferSourceNode | null = null; private voiceEnd = 0; private mum: { who: Who; until: number; next: number } | null = null; private have: Map<string, string> | null = null; private sea: { g: GainNode; stop: () => void } | null = null; private samples = new Uint8Array(256); private said = 0;
 
   /** Browsers only let sound start from a touch or a key. */
   unlock() {
@@ -79,7 +79,7 @@ export class AudioEngine {
     this.meter = c.createAnalyser(); this.meter.fftSize = 256; this.meter.connect(this.voiceBus);
     this.white = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.white.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.volumes(this.vol.s, this.vol.m, this.vol.v); void c.resume(); if (this.want !== null) { const k = this.want; this.want = null; this.music(k); }
-    fetch('./voice/index.json').then((r) => r.json()).then((l: string[]) => { this.have = new Set(l); for (const id of l) if (!id.startsWith('s')) void this.clip(id); }).catch(() => { this.have = new Set(); });
+    fetch('./voice/index.json').then((r) => r.json()).then((l: Record<string, string>) => { this.have = new Map(Object.entries(l)); for (const id of Object.keys(l)) if (!id.startsWith('s')) void this.clip(id); }).catch(() => { this.have = new Map(); });
   }
   volumes(s: number, m: number, v: number) { this.vol = { s, m, v }; if (!this.ctx) return; const t = this.ctx.currentTime; this.sfxBus.gain.setTargetAtTime(s * s * 0.9, t, 0.03); this.musicBus.gain.setTargetAtTime(m * m * 0.95, t, 0.05); this.voiceBus.gain.setTargetAtTime(v * v * 1.25, t, 0.03); }
   sleep(hidden: boolean) { if (!this.ctx) return; if (hidden) void this.ctx.suspend(); else void this.ctx.resume(); }
@@ -91,9 +91,10 @@ export class AudioEngine {
     if (old) { for (const g of [old.base, old.lead, old.busy]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.22); } old.stop(); setTimeout(() => { for (const g of [old.base, old.lead, old.busy]) g.disconnect(); }, 2500); }
     const tune = TUNES[String(k)]!, b = new Band(c, this.tone, this.sfxBus, this.notes); b.base.gain.value = b.lead.gain.value = tune.gain ?? 1; b.busy.gain.value = 0; this.band = b; this.airs(tune.air);
     const fx: string[] = ['bombo', 'caixa', 'ferrinhos', 'palmas', 'chocalho', 'adufe']; for (let n = 3; n < 23; n++) fx.push(`marimba:${this.penta(n)}`); for (let n = 3; n < 18; n++) fx.push(`guitarra:${this.penta(n)}`); for (let n = 3; n < 15; n++) fx.push(`cavaquinho:${this.penta(n) + 12}`); fx.push(`cavaquinho:${this.penta(8)}`);
-    this.prepare([...fx, ...b.needs(tune)], () => { if (this.band === b) b.start(tune, c.currentTime + 0.15); });
+    const all = [...fx, ...b.needs(tune)], keep = new Set([...all, ...this.lastNotes]); this.lastNotes = all; for (const n of this.notes.keys()) if (!keep.has(n)) this.notes.delete(n); // this tune and the one before
+    this.prepare(all, () => { if (this.band === b) b.start(tune, c.currentTime + 0.15); });
   }
-  private notes: Notes = new Map(); private worker: Worker | null = null; private waiting: (() => void)[] = [];
+  private lastNotes: string[] = []; private notes: Notes = new Map(); private worker: Worker | null = null; private waiting: (() => void)[] = [];
   /** Have notes worked out in the background, then carry on. */
   private prepare(keys: string[], then: () => void) {
     const need = keys.filter((k) => !this.notes.has(k)); if (!need.length) { then(); return; }
@@ -101,8 +102,8 @@ export class AudioEngine {
     this.waiting.push(then); this.worker.postMessage({ sr: this.ctx!.sampleRate, keys: [...new Set(need)] });
   }
   private airs(k?: string) {
-    const c = this.ctx!, t = c.currentTime; if (this.sea) { this.sea.g.gain.setTargetAtTime(0, t, 0.4); const o = this.sea; setTimeout(() => o.g.disconnect(), 2500); this.sea = null; } if (k !== 'mar' && k !== 'vento') return;
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.white; s.loop = true; f.type = 'bandpass'; f.frequency.value = k === 'mar' ? 520 : 380; f.Q.value = k === 'mar' ? 0.5 : 2.2; l.frequency.value = k === 'mar' ? 0.13 : 0.09; lg.gain.value = k === 'mar' ? 0.022 : 0.02; l.connect(lg); lg.connect(g.gain); g.gain.value = 0.026; s.connect(f); f.connect(g); g.connect(this.sfxBus); s.start(); l.start(); this.sea = { g, k };
+    const c = this.ctx!, t = c.currentTime; if (this.sea) { this.sea.g.gain.setTargetAtTime(0, t, 0.4); const o = this.sea; setTimeout(() => { o.stop(); o.g.disconnect(); }, 2500); this.sea = null; } if (k !== 'mar' && k !== 'vento') return;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = this.white; s.loop = true; f.type = 'bandpass'; f.frequency.value = k === 'mar' ? 520 : 380; f.Q.value = k === 'mar' ? 0.5 : 2.2; l.frequency.value = k === 'mar' ? 0.13 : 0.09; lg.gain.value = k === 'mar' ? 0.022 : 0.02; l.connect(lg); lg.connect(g.gain); g.gain.value = 0.026; s.connect(f); f.connect(g); g.connect(this.sfxBus); s.start(); l.start(); this.sea = { g, stop: () => { s.stop(); l.stop(); } };
   }
   /** 0 while thinking, 1 in the middle of a big cascade: the drums come up with it. */
   intensity(x: number) { this.hotTo = Math.max(x, x ? this.hotTo : 0); if (!x) this.hotTo = 0; }
@@ -117,7 +118,7 @@ export class AudioEngine {
 
   private async clip(id: string): Promise<AudioBuffer | null> {
     if (this.clips.has(id)) return this.clips.get(id)!; if (!this.ctx || !this.have?.has(id)) return null;
-    try { const r = await fetch(`./voice/${id}.mp3`), b = await this.ctx.decodeAudioData(await r.arrayBuffer()); this.clips.set(id, b); return b; } catch { this.clips.set(id, null); return null; }
+    try { const r = await fetch(`./voice/${id}.mp3?${this.have?.get(id) ?? ''}`), b = await this.ctx.decodeAudioData(await r.arrayBuffer()); this.clips.set(id, b); return b; } catch { this.clips.set(id, null); return null; }
   }
   /** Play a recorded line. False when there is none, so that the caller can mumble. */
   async voice(id: string): Promise<boolean> {

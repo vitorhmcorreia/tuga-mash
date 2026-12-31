@@ -24,6 +24,7 @@ export interface Screen {
   down?(x: number, y: number, e: PointerEvent): void;
   move?(x: number, y: number, e: PointerEvent): void;
   up?(x: number, y: number, e: PointerEvent): void;
+  cancel?(): void;
   wheel?(e: WheelEvent): void;
 }
 export type PlaceKey = number | 'map' | 'lunch';
@@ -61,6 +62,7 @@ export class App {
   /** Point the landscape camera so that the middle of the scene fits both a phone held upright and a wide screen. */
   frame() {
     const p = this.place, c = this.stage.worldCam; if (!p || this.placeKey === 'map') return;
+    if (this.placeKey === 'lunch' && this.stage.h > this.stage.w) { c.fov = 40; c.position.set(p.cam.pos.x, 3.9, 10.6); c.lookAt(p.cam.look.x, 1.75, 0); c.updateProjectionMatrix(); return; } // close to the guests, not to the sand
     const tall = Math.max(0, 1.25 - this.stage.w / this.stage.h); c.fov = p.cam.fov * (1 + tall * 0.42); c.position.copy(p.cam.pos); c.position.z += tall * 1.5; c.lookAt(p.cam.look); c.updateProjectionMatrix();
   }
 
@@ -102,7 +104,7 @@ export class App {
     (v.querySelector<HTMLElement>('.btn.main') ?? v.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
     return { el: v, shut, body: card.lastElementChild as HTMLElement };
   }
-  toast(img: string, title: string, text: string) { const e = h('div.sign.toast', { role: 'status' }, h('img', { src: img, alt: '' }), h('div', {}, h('b', {}, title), text)); const others = this.root.querySelectorAll('.toast').length; setTimeout(() => { this.root.append(e); this.audio.sfx('sticker'); setTimeout(() => e.remove(), 3600); }, others * 1200); }
+  toast(img: string, title: string, text: string) { const e = h('div.sign.toast', { role: 'status' }, img ? h('img', { src: img, alt: '' }) : null, h('div', {}, h('b', {}, title), text)); const others = this.root.querySelectorAll('.toast').length; setTimeout(() => { this.root.append(e); this.audio.sfx('sticker'); setTimeout(() => e.remove(), 3600); }, others * 1200); }
   btn(label: string, click: () => void, cls = '', ico = '') { return h(`button.btn${cls}`, { on: { click: () => { this.audio.sfx('tap'); click(); } } }, ico ? icon(ico) : null, label); }
   round(ico: string, label: string, click: () => void, cls = '.plain') { return h(`button.btn.round${cls}`, { 'aria-label': label, title: label, on: { click: () => { this.audio.sfx('tap'); click(); } } }, icon(ico)); }
   say(text: string) { clear(this.live); this.live.append(text); }

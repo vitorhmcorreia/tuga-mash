@@ -32,13 +32,17 @@ moves and steps, and returns events. Everything else listens.
 - `swap`, `tap` and the boosters are the only ways in. `events` is the only way out, besides reading the grid.
 - Maps are text. Rows of five letters are mirrored to nine. The letters are documented at `parse`.
 - At the end, up to 12 leftover moves become special pieces and go off (`party`). The game speeds this up as it goes on, so that a win never keeps you waiting.
-- `bot.ts` looks at the possible moves and picks well but not perfectly. It is used by the tuner, the balance test and the hints in tests.
+- `bot.ts` looks at the possible moves and picks well but not perfectly. It is used by the tuner, the balance test and the hints in the game.
 
 ### Move limits
 
 `scripts/tune.sh` lets the bot play every level without a limit. The limit is where the chosen share of games would have been won:
-about 96% in Lisboa, going down to about 60% on the islands, 55% on hard levels and 42% on the last ones. Stars come from the quicker games.
-`tests/balance` repeats the exercise with other seeds and fails if a level drifts.
+about 94% in Lisboa, going down to about 60% on the islands, 55% on hard levels and 42% on the last ones. Stars come from the quicker games.
+`tests/balance` repeats the exercise with other seeds. It fails when a level becomes too hard, when the starred levels are not harder than the rest, or when a later region becomes a walk.
+
+### Lessons
+
+A level that teaches a special piece has a small pattern of fixed pieces laid over its map (`stamp` in `levels.ts`), so the move it talks about is always there. Only that move counts, and then the lesson asks the player to use what they made. Obstacles are explained the first time they appear in any mode, the dish of the day included. The three tools arrive one at a time in levels 7 to 9.
 
 ## Rendering (`src/render`)
 
@@ -48,7 +52,7 @@ glow, shockwaves, colour grading → people, each in a rectangle of the page, dr
 - `kit.ts` builds models: rounded boxes, lathes, tubes, puffs, painted per vertex and merged into one mesh. `toy.ts` is the single
   "glazed toy" material: a soft clear coat, a warm rim, light that passes through a little. One material for everything is what makes it one world.
 - `pieces.ts` has the pieces. The board draws them with instancing: about 55 draw calls for a full scene.
-- `boardview.ts` turns events into movement: squash, jelly, flights to the goal, hit pauses. It keeps its own state, and can be behind the rules but never change them.
+- `boardview.ts` turns events into movement: squash, jelly, flights to the goal, hit pauses. Lights share a budget (`fx.ts`) and a flash is a pale version of the piece's own colour, so a big blast never turns the board white. It keeps its own state, and can be behind the rules but never change them.
 - `azulejo.ts` paints tile patterns on canvases. They are under the board, on walls, on stickers and in the wipe between screens.
 - `world.ts` has the eight landscapes. `map.ts` has the country: a smoothed real outline, with the islands in a box like in the weather report.
 - `people.ts` builds the cast from one body with options; faces are morphs driven by mood, blinking and the voice.
@@ -63,7 +67,7 @@ glow, shockwaves, colour grading → people, each in a rectangle of the page, dr
 - A "busy" layer comes in with the action. Music ducks under voices. Mouths move with the level of the voice.
 - `scripts/audio.mjs` renders tunes to WAV for measuring. All sit within about 3 LU of each other.
 
-**Voices**: `scripts/lines.ts` lists what is spoken, `scripts/voice.py` speaks it with Piper and changes the pitch per person. What has no
+**Voices**: `scripts/lines.ts` lists what is spoken, `scripts/voice.py` speaks it with Piper and changes the pitch per person. `index.json` holds a mark for each file that changes with its contents. What has no
 recording is mumbled by a synthesiser: Gary's English, and Mimosa, who is a cow.
 
 ## Game (`src/game`)
@@ -72,11 +76,14 @@ recording is mumbled by a synthesiser: Gary's English, and Mimosa, who is a cow.
   The old screen leaves before the next is built.
 - `flow.ts` is the order of things: title, map, card, story, level, result, lunch.
 - `play.ts` is a level: layout for upright and sideways screens, dragging, tapping, keyboard, boosters, lessons, hints, praise.
-- `save.ts` keeps one JSON record in `localStorage` under `tuga-mash`. Reading fills in what an older version lacked. Unreadable means a fresh start.
+- `save.ts` keeps one JSON record in `localStorage` under `tuga-mash`. Reading checks every field and fills in what is missing. Something unreadable is copied to `tuga-mash-backup` before starting afresh.
 - `daily.ts` makes the board of the day from the date alone. There is no server.
 
-**Offline** (`public/sw.js`): pages from the network first, everything else from the cache first. Nine seconds after the start the page sends the worker the
-list of files it uses, voices included, and the worker drops program files from older versions.
+**Offline** (`src/pwa/sw.js`): pages come from the network first, everything else from the cache first. The build writes the version and the list of files into
+the worker (`vite.config.ts`), which stores them when it is installed; the page then sends it the list of voices. A new version waits until the old one is closed, and only then is the old cache removed.
+
+**If the graphics go down**: a level is its seed plus the list of moves and when they were made (`Replay` in `play.ts`). Before reloading, that goes into `sessionStorage`; after
+reloading, the rules play it again in a moment and the level carries on.
 
 **For tests**: `window.game` gives access to everything. `game.manual(true)` stops the clock and `game.run(frames, dt)` moves it, which is how screenshots are repeatable.
 

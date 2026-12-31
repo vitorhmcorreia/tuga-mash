@@ -175,11 +175,12 @@ export class BoardView {
           float bev = smoothstep(-0.055, 0.0, d); vec2 g = normalize(vP + 1e-4) * step(-0.055, d); if (max(q.x, q.y) > -0.02) g = q.x > q.y ? vec2(sign(vP.x), 0.0) : vec2(0.0, sign(vP.y));
           float layer = vR > 0.0 ? vS.x : vS.x - 1.0; vec3 az = texture2D(t, vP + 0.5).rgb; vec3 c; float up = 1.0;
           if (uMix < 0.5) { c = mix(uDeep, uDeep * (0.62 + az * 0.75), 0.5); up = -0.75; }
-          else if (layer < 0.5) { c = mix(az, vec3(0.2, 0.32, 0.62), 0.52) * 0.82; }
+          else if (layer < 0.5) { c = mix(az, vec3(0.34, 0.5, 0.82), 0.34) * 0.98; }
           else { float k = n(vP * 5.0 + vS.z * 17.0) * 0.6 + n(vP * 14.0 + vS.z * 5.0) * 0.4;
             c = mix(vec3(0.27, 0.13, 0.075), vec3(0.43, 0.235, 0.145), k);
             float cr = abs(n(vP * 3.2 + vS.z * 31.0) - 0.5); c *= mix(0.42, 1.0, smoothstep(0.0, 0.035, cr));
             if (layer > 1.5) { float gr = n(vP * 7.0 + 9.0 + vS.z * 13.0); c = mix(vec3(0.17, 0.18, 0.2) * (0.75 + k * 0.6), c * 0.6, smoothstep(0.62, 0.66, gr) * 0.6); c = mix(c, vec3(0.1, 0.2, 0.06) * (0.7 + k), smoothstep(0.66, 0.7, n(vP * 4.0 + vS.z * 7.0)) ); } }
+          if (uMix > 0.5 && layer > 1.5) c = mix(c, vec3(0.78, 0.74, 0.66), smoothstep(-0.13, -0.09, d) * 0.85);
           float li = dot(normalize(vec3(g * bev * up, 1.0)), L); c *= 0.62 + 0.62 * li; c += pow(max(li, 0.0), 24.0) * bev * 0.4 * step(0.0, up);
           c += vec3(0.5, 0.42, 0.2) * vS.w; gl_FragColor = vec4(c * uDim, 1.0); }`,
     });
@@ -206,7 +207,7 @@ export class BoardView {
     this.cellState = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('iS', this.cellState);
     this.cells = new THREE.InstancedMesh(g, this.cellMat, n); this.cells.frustumCulled = false;
-    const tiled = sim.goals.some((q) => q.kind === 'tile') || sim.tile.some((t) => t > 0);
+    const tiled = this.tiled = sim.goals.some((q) => q.kind === 'tile') || sim.tile.some((t) => t > 0);
     this.cellMat.uniforms.t!.value?.dispose?.();
     this.cellMat.uniforms.t!.value = tileTexture(style);
     this.cellMat.uniforms.uMix!.value = tiled ? 1 : 0;
@@ -370,8 +371,9 @@ export class BoardView {
   }
 
   private goalFly(goal: number, at: number, left: number, model: string) {
+    const order = this.sim.orderIndex, tell = () => { if (this.sim.orderIndex === order) this.onGoal(goal, left); }; // a piece may land after the tavern has moved on to the next order
     const to = this.goalAt(goal), x0 = this.cx(at), y0 = this.cy(at);
-    if (!to || !model) { this.onGoal(goal, left); return; }
+    if (!to || !model) { tell(); return; }
     const big = model === 'car' || model === 'roaster', life = 0.62 + Math.random() * 0.14, a = Math.random() * 6.28;
     const end = this.unproject(to.x, to.y, 3), sx = x0 + Math.cos(a) * 0.7, sy = y0 + Math.sin(a) * 0.7 + 0.4;
     this.actors.push({ t: 0, life, draw: (_t, k) => {
@@ -379,7 +381,7 @@ export class BoardView {
       const x = bx + (end.x - bx) * e, y = by + (end.y - by) * e, sc = (1.12 - 0.62 * e) * (big ? 0.5 : 1);
       this.put(model, x, y, 1.6 + 1.4 * e, sc, sc, Math.sin(k * 5 + a) * 0.35, 0, 0, 0.1, 0.12);
       if (Math.random() < 0.35) this.fx.sparks.add({ x, y, z: 2, color: hex('#fff0b8'), size: 0.24, life: 0.35, shape: 1, glow: 0.5 });
-    }, end: () => { this.onGoal(goal, left); this.fx.sparks.add({ x: end.x, y: end.y, z: 3, color: hex('#ffe9a0'), size: 0.9, grow: 1.6, life: 0.25, glow: 0.5 }); } });
+    }, end: () => { tell(); this.fx.sparks.add({ x: end.x, y: end.y, z: 3, color: hex('#ffe9a0'), size: 0.9, grow: 1.6, life: 0.25, glow: 0.5 }); } });
   }
 
   /** Avó's tools: the spoon comes down, the slipper comes in from the side. Calls back at the moment of impact. */
@@ -503,9 +505,11 @@ export class BoardView {
     if (p.oy < -0.02 && p.y + p.oy < top) fade = 100 + this.Y(top - 0.5) + 0.02;
     if (y > this.Y(top) + 1.1) return;
     if (sx <= 0.01) return;
+    if (this.tiled && !big && p.kind !== 'block') { sx *= 0.9; sy *= 0.9; }
     this.shadow(x + 0.05 * (big ? 2 : 1), y - 0.1 - z * 0.25, (big ? 2.05 : 1.02) * Math.min(1.1, sx), fade > 1 ? 0 : 0.5);
     this.put(name, x, y, z, sx, sy, rz, ry, 0, glow, flash, fade);
   }
   dying = new Map<number, number>();
+  private tiled = false;
   private colTop(p: Piece): number { let y = p.y; while (y > 0 && this.sim.playable[this.sim.idx(p.x, y - 1)]) y--; return y; }
 }

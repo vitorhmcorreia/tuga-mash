@@ -1,7 +1,7 @@
 """Records every spoken line with Piper (voice pt_PT tugão, dataset CC0) and gives each person their own pitch and pace.
 Usage: bun scripts/lines.ts > lines.json && python scripts/voice.py <model.onnx> lines.json public/voice
 Needs: pip install piper-tts, and ffmpeg."""
-import json, os, subprocess, sys, wave
+import hashlib, json, os, subprocess, sys, wave
 from concurrent.futures import ThreadPoolExecutor
 from piper import PiperVoice, SynthesisConfig
 
@@ -29,5 +29,6 @@ def run(j):
     os.remove(j[0])
 with ThreadPoolExecutor(3) as ex: list(ex.map(run, jobs))
 ids = sorted(f[:-4] for f in os.listdir(out) if f.endswith('.mp3'))
-json.dump(ids, open(os.path.join(out, 'index.json'), 'w'), separators=(',', ':'))
+# The mark after each name changes with the sound, so that players who already have the old one fetch the new one
+json.dump({i: hashlib.md5(open(os.path.join(out, i + '.mp3'), 'rb').read()).hexdigest()[:8] for i in ids}, open(os.path.join(out, 'index.json'), 'w'), separators=(',', ':'))
 print(len(ids), 'lines,', sum(os.path.getsize(os.path.join(out, i + '.mp3')) for i in ids) // 1024, 'KB')

@@ -18,22 +18,22 @@ export const REGIONS: Region[] = [
   {
     name: { pt: 'Lisboa', en: 'Lisbon' }, sub: { pt: 'Colinas, elétricos e joelhos', en: 'Hills, trams and knees' }, host: 'amilcar', gift: { pt: 'Natas ainda quentes', en: 'Custard tarts, still warm' },
     intro: [
-      L('avo', 'happy', 'Ai, filho, ainda bem que ligaste! Domingo há almoço cá em casa. Coisa simples.', "Oh, darling, I'm so glad you called! There's lunch at mine on Sunday. Nothing fancy."),
-      L('avo', 'idle', 'Somos só nós. E os primos. E os do Norte. E os da França. Umas quarenta pessoas.', "Just us. And the cousins. And the northern lot. And the French lot. Forty people or so."),
+      L('avo', 'happy', 'Ai, meu amor, ainda bem que ligaste! Domingo há almoço cá em casa. Coisa simples.', "Oh, darling, I'm so glad you called! There's lunch at mine on Sunday. Nothing fancy."),
+      L('avo', 'idle', 'Somos só nós. E os primos. E os do Norte. E os de França. Umas quarenta pessoas.', "Just us. And the cousins. And the northern lot. And the French lot. Forty people or so."),
       L('avo', 'worry', 'Só me faltam umas coisinhas. Ias num instante buscá-las? É só dar a volta ao país.', "I'm only missing a few little things. Could you pop out for them? It's just once around the country."),
       L('amilcar', 'idle', 'Boa tarde. Elétrico para o Norte: sobe, agarra-te e não faças perguntas ao guarda-freio.', "Afternoon. Tram heading north: get on, hold tight and don't distract the driver."),
       L('amilcar', 'happy', 'Trabalho nisto há quarenta anos. Já cheguei a horas duas vezes.', "Forty years I've been doing this. I've been on time twice."),
     ],
     outro: [
       L('amilcar', 'happy', 'Seis dúzias de natas. Eram sete, mas a subida é longa.', 'Six dozen custard tarts. It was seven, but the hill is long.'),
-      L('avo', 'happy', 'Ai que lindas! Já comeste? Estás tão magrinho. Come uma. Come duas.', "Oh, look at them! Have you eaten? You're so thin. Have one. Have two."),
+      L('avo', 'happy', 'Ai que lindas! Já comeste? Estás só pele e osso. Come uma. Come duas.', "Oh, look at them! Have you eaten? You're so thin. Have one. Have two."),
       L('avo', 'idle', 'Agora vai ao Porto dizer à Tia Fernanda que é domingo. E leva um casaco.', "Now go to Porto and tell Aunt Fernanda it's this Sunday. And take a coat."),
     ],
   },
   {
     name: { pt: 'Porto e Douro', en: 'Porto and Douro' }, sub: { pt: 'Granito, azulejo e carinho aos gritos', en: 'Granite, tiles and affection at full volume' }, host: 'fernanda', gift: { pt: 'Molho de francesinha', en: 'Secret francesinha sauce' },
     intro: [
-      L('fernanda', 'wow', 'Ó meu rico filho! Olha-me este! Estás bom, carago?', "Oh, my precious darling! Look who it is! How are you, carago?"),
+      L('fernanda', 'wow', 'Ó meu amor! Olha só quem é! Então, tudo bem, carago?', "Oh, my love! Look who it is! How are you, carago?"),
       L('fernanda', 'happy', 'Não estou a gritar! É mesmo assim que eu falo!', "I'm not shouting! This is just how I talk!"),
       L('fernanda', 'worry', 'Caíram-me os azulejos todos da fachada. Ajudas a tia, e a tia dá-te o molho.', "All the tiles fell off my house. You help your aunt, your aunt gives you the sauce."),
       L('avo', 'worry', 'Pergunta-lhe o que é que leva o molho. Ando há trinta anos a tentar saber.', "Ask her what's in the sauce. I've been trying to find out for thirty years."),
@@ -41,19 +41,19 @@ export const REGIONS: Region[] = [
     outro: [
       L('fernanda', 'happy', 'Ficou um espetáculo! Toma o molho. A receita vai comigo para a cova.', "It looks gorgeous! Here's the sauce. The recipe goes to the grave with me."),
       L('avo', 'angry', 'Leva cerveja, tomate e vinho do Porto. E outra coisa. Há outra coisa!', "It's beer, tomato and port. And something else. There's something else!"),
-      L('avo', 'idle', 'Segue para o Minho. O teu primo da França já chegou. Ouve-se daqui.', "On to Minho. Your cousin from France has arrived. I can hear him from here."),
+      L('avo', 'idle', 'Segue para o Minho. O teu primo de França já chegou. Ouve-se daqui.', "On to Minho. Your cousin from France has arrived. I can hear him from here."),
     ],
   },
   {
     name: { pt: 'Minho', en: 'Minho' }, sub: { pt: 'Ouro, bombos e matrículas francesas', en: 'Gold, drums and French number plates' }, host: 'jean', gift: { pt: 'Quatro quilos de chouriço', en: 'Four kilos of chouriço' },
     intro: [
-      L('jean', 'happy', 'Bonjour, primo! Je suis arrivado! Fiz Paris–Barcelos sem parar!', 'Bonjour, cousin! Je suis arrivado! Paris to Barcelos without stopping!'),
+      L('jean', 'happy', 'Bonjour, família! Je suis arrivado! Fiz Paris–Barcelos sem parar!', 'Bonjour, family! Je suis arrivado! Paris to Barcelos without stopping!'),
       L('jean', 'worry', 'Olha, estacionei em segunda fila. C\'est só cinco minutos.', "Listen, I double-parked. C'est only five minutes."),
       L('jean', 'idle', 'Isso foi há três semanas.', 'That was three weeks ago.'),
       L('avo', 'idle', 'Tira-me esses carros do caminho, que a procissão não passa.', "Get those cars out of the way, love, the procession can't get through."),
     ],
     outro: [
-      L('jean', 'wow', 'O chouriço é da minha mãe. Na França custa vinte euros. Aqui custa ouvi-la.', "The chouriço is my mum's. In France it costs twenty euros. Here it costs a two-hour chat."),
+      L('jean', 'wow', 'O chouriço é da minha mãe. Em França custa vinte euros. Aqui custa ouvi-la.', "The chouriço is my mum's. In France it costs twenty euros. Here it costs a two-hour chat."),
       L('avo', 'happy', 'Que jeitoso, esse rapaz. E tu, quando é que casas?', "What a fine lad. And you, when are you getting married?"),
       L('avo', 'idle', 'Vá, não respondas. Vai à Nazaré buscar o bacalhau.', "Never mind, don't answer. Go to Nazaré and fetch the cod."),
     ],
@@ -61,7 +61,7 @@ export const REGIONS: Region[] = [
   {
     name: { pt: 'Nazaré', en: 'Nazaré' }, sub: { pt: 'Ondas de trinta metros, saias de sete', en: 'Thirty-metre waves, seven skirts' }, host: 'celeste', gift: { pt: 'Um bacalhau do tamanho de uma porta', en: 'A cod the size of a door' },
     intro: [
-      L('celeste', 'idle', 'Quarto? Rooms? Zimmer? Ah, és o neto da Lurdes. Então não pagas. Quase.', "Quarto? Rooms? Zimmer? Oh, you're Lurdes's grandchild. Then it's free. Nearly."),
+      L('celeste', 'idle', 'Quarto? Rooms? Zimmer? Ah, és da família da Lurdes. Então não pagas. Quase.', "Quarto? Rooms? Zimmer? Oh, you're with Lurdes. Then it's free. Nearly."),
       L('celeste', 'worry', 'Tenho o bacalhau preso nas redes e o meu homem preso no café.', "The cod is stuck in the nets and my husband is stuck in the café."),
       L('celeste', 'happy', 'Leva o bacalhau até à areia. E se vires uma onda grande, baixa-te.', "Bring the cod down to the sand. And if you see a big wave, duck."),
       L('avo', 'idle', 'Do alto e bem seco! E regateia, que ela conta com isso.', "Thick and properly dried! And haggle, she's expecting it."),
@@ -75,7 +75,7 @@ export const REGIONS: Region[] = [
   {
     name: { pt: 'Serra e Trás-os-Montes', en: 'The Mountains' }, sub: { pt: 'Frio, fumeiro e gente mascarada', en: 'Cold, smoked meat and masked men' }, host: 'jaquim', gift: { pt: 'Um queijo que anda sozinho', en: 'A cheese that walks on its own' },
     intro: [
-      L('jaquim', 'idle', 'Bô dia. És o primeiro que passa cá este mês. O outro perdeu-se.', "Morning. You're the first one through this month. The other one got lost."),
+      L('jaquim', 'idle', 'Bô dia. Há um mês que não passava cá ninguém. A última pessoa perdeu-se.', "Morning. Nobody's been through here for a month. The last one got lost."),
       L('jaquim', 'worry', 'Andam uns caretos à solta. Saltam para tudo o que é lado. Não os encares.', "There are caretos on the loose. They jump all over the place. Don't make eye contact."),
       L('jaquim', 'happy', 'Tens frio? Castanha. Tens fome? Castanha. Estás triste? Vinho. E castanha.', "Cold? Chestnut. Hungry? Chestnut. Sad? Wine. And a chestnut."),
       L('avo', 'worry', 'Tens o casaco vestido? Mostra. Não estou a ver casaco nenhum.', "Are you wearing the coat? Show me. I don't see a coat."),
@@ -93,7 +93,7 @@ export const REGIONS: Region[] = [
       L('chico', 'sleepy', 'Diz.', 'Yes?'),
       L('chico', 'idle', 'O pão está pronto. O que falta é o papel que diz que o pão está pronto.', "The bread is ready. What's missing is the form that says the bread is ready."),
       L('chico', 'worry', 'E se deixas os papéis quietos, multiplicam-se. Já vi uma sala desaparecer.', "And if you leave the forms alone, they multiply. I've seen a whole room disappear."),
-      L('avo', 'angry', 'Diz-lhes que és meu neto! Eu conheço a chefe da chefe!', "Tell them you're my grandchild! I know the boss's boss!"),
+      L('avo', 'angry', 'Diz-lhes que vais da minha parte! Eu conheço a chefe da chefe!', "Tell them I sent you! I know the boss's boss!"),
     ],
     outro: [
       L('chico', 'happy', 'Está carimbado. Demorou o que tinha de demorar. Foi rápido, foram só quatro dias.', "It's stamped. It took as long as it took. Quick, really: only four days."),
@@ -138,7 +138,7 @@ export type BarkKind = 'start' | 'good' | 'great' | 'combo' | 'low' | 'win' | 'l
 export interface Bark { id: string; kind: BarkKind; feel: Feeling; pt: string; en: string; say?: string }
 const B = (id: string, kind: BarkKind, feel: Feeling, pt: string, en: string, say?: string): Bark => ({ id, kind, feel, pt, en, say });
 export const BARKS: Bark[] = [
-  B('start1', 'start', 'happy', 'Vá, filho, com calma!', 'Go on, darling, nice and easy!'),
+  B('start1', 'start', 'happy', 'Vá, com calma, amor!', 'Go on, darling, nice and easy!'),
   B('start2', 'start', 'idle', 'Já lavaste as mãos?', 'Have you washed your hands?'),
   B('start3', 'start', 'idle', 'Leva um casaco!', 'Take a coat!'),
   B('good1', 'good', 'happy', 'Boa!', 'Nice one!'),
@@ -148,17 +148,17 @@ export const BARKS: Bark[] = [
   B('great1', 'great', 'wow', 'Ai, Jesus!', 'Oh, good heavens!'),
   B('great2', 'great', 'wow', 'Espetáculo!', 'Spectacular!'),
   B('great3', 'great', 'wow', 'Valha-me Deus!', 'Heaven help me!'),
-  B('great4', 'great', 'wow', 'Sai ao avô!', 'Takes after Grandpa!'),
+  B('great4', 'great', 'wow', 'Isto é de família!', 'It runs in the family!'),
   B('combo1', 'combo', 'wow', 'Cuidado com a loiça!', 'Mind the china!'),
   B('combo2', 'combo', 'wow', 'Ai, a minha rica sala!', 'Oh, my lovely front room!'),
   B('combo3', 'combo', 'wow', 'Isto parece o São João!', "It's like Saint John's night in here!"),
   B('low1', 'low', 'worry', 'Despacha-te, que a sopa arrefece!', 'Hurry up, the soup is getting cold!'),
-  B('low2', 'low', 'worry', 'Ai, filho, pensa bem!', 'Oh, darling, think it through!'),
+  B('low2', 'low', 'worry', 'Ai, amor, pensa bem!', 'Oh, darling, think it through!'),
   B('low3', 'low', 'worry', 'Olha que eu vou buscar a colher de pau!', "Don't make me fetch the wooden spoon!"),
-  B('win1', 'win', 'happy', 'É o meu neto!', "That's my grandchild!", 'É o meu neto!'),
+  B('win1', 'win', 'happy', 'Isto sai à avó!', 'Takes after me!'),
   B('win2', 'win', 'happy', 'Agora come qualquer coisa!', 'Now eat something!'),
   B('win3', 'win', 'happy', 'Já contei à vizinha!', "I've already told the neighbour!"),
-  B('lose1', 'lose', 'sad', 'Deixa lá, filho. Come uma sopinha.', 'Never mind, darling. Have some soup.'),
+  B('lose1', 'lose', 'sad', 'Deixa lá, amor. Come uma sopinha.', 'Never mind, darling. Have some soup.'),
   B('lose2', 'lose', 'sad', 'Foi por pouco. Eu nem estava a ver.', "So close. I wasn't even looking."),
   B('lose3', 'lose', 'sad', 'Isso é fome.', "That's just hunger."),
   B('idle1', 'idle', 'sleepy', 'Adormeceste?', 'Did you fall asleep?'),
@@ -166,7 +166,7 @@ export const BARKS: Bark[] = [
   B('idle3', 'idle', 'idle', 'No meu tempo jogava-se à malha.', 'In my day we threw horseshoes.'),
   B('goal1', 'goal', 'happy', 'Já está um!', "That's one done!"),
   B('goal2', 'goal', 'happy', 'Menos uma coisa!', 'One less thing!'),
-  B('poke1', 'poke', 'wow', 'Ai! Está quieto!', 'Oi! Stop that!'),
+  B('poke1', 'poke', 'wow', 'Ai! Tira a mão!', 'Oi! Stop that!'),
   B('poke2', 'poke', 'happy', 'Olha que eu tenho cócegas!', "Careful, I'm ticklish!"),
   B('poke3', 'poke', 'angry', 'Queres levar com o chinelo?', 'Do you want the slipper?'),
   B('party', 'party', 'wow', 'Tuga Mash!', 'Tuga Mash!', 'Tuga Máche!'),

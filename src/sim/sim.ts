@@ -345,9 +345,18 @@ export class Sim {
     this.emit({ k: 'moves', left: this.moves, delta: n });
   }
 
+  /** Would a tool do anything here? A cod cannot be hit, and a piece in the middle of something is left alone. */
+  canHit(i: number): boolean {
+    if (this.phase !== 'play' || !this.playable[i]) return false;
+    const p = this.grid[i];
+    if (this.fog[i]) return true;
+    if (!p) return this.tile[i]! > 0;
+    if (p.kind === 'block') return p.state !== 'die';
+    return p.state !== 'die' && p.state !== 'born' && (p.kind !== 'cod' || this.net[i]! > 0);
+  }
   /** Wooden spoon: one cell. Costs no move. */
   spoon(i: number): boolean {
-    if (this.phase !== 'play' || !this.playable[i] || (!this.grid[i] && !this.tile[i])) return false;
+    if (!this.canHit(i)) return false;
     this.still = false;
     this.hit(i, this.nextSrc++, 'tool');
     return true;
@@ -397,7 +406,7 @@ export class Sim {
   private goal(kind: GoalKind, at: number, color = -1) {
     for (let g = 0; g < this.goals.length; g++) {
       const G = this.goals[g]!;
-      if (G.kind !== kind || (kind === 'color' && G.color !== color) || this.goalLeft(G) === 0) continue;
+      if (G.kind !== kind || (kind === 'color' && G.color !== color) || (this.goalLeft(G) === 0 && kind !== 'paper')) continue; // forms are counted on the board, where this one is already gone
       G.got++;
       this.emit({ k: 'goal', goal: g, at, left: this.goalLeft(G), kind, color });
     }

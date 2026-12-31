@@ -91,7 +91,7 @@ void main() {
   col += alb * glow * 2.2;
   col *= uDim;
   col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * vec3(0.8, 0.86, 1.0), vFx.z);
-  col = mix(col, vec3(1.7, 1.62, 1.4), clamp(vFx.x, 0.0, 1.0));
+  col = mix(col, alb * 0.95 + 0.42, clamp(vFx.x, 0.0, 1.0)); // a pale version of its own colour, never plain white
   col += alb * vFx.y * 1.6;
   float f = smoothstep(uFogR.x, uFogR.y, distance(cameraPosition, vW));
   col = mix(col, uFog, f);
