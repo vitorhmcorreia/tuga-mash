@@ -8,11 +8,11 @@ import { chooseMove } from '../src/sim/bot';
 import { Rng } from '../src/core/rng';
 
 const regions = (process.argv[2] ?? '1').split(',').map((n) => Number(n) - 1), games = Number(process.argv[3] ?? 40), out: Record<string, number[]> = {};
-/** Share of the bot's games that should be won: gentle at first, a real challenge at the end. The hard level that closes each region gets
- *  harder in a straight line, from 78% in Lisboa to 42% for the Sunday lunch, so that none of them is a wall (D28). */
+/** Share of the bot's games that should be won: gentle at first, a real challenge at the end. The target of the hard level that closes each
+ *  region goes down in a straight line, from 78% in Lisboa to 42% for the Sunday lunch, so that none of them is a wall (D28). */
 const target = (region: number, n: number, hard: number) => (hard ? 0.78 - (region / 7) * 0.36 : region === 0 ? 0.94 - n * 0.012 : 0.9 - region * 0.035 - n * 0.006);
 for (const l of LEVELS.filter((x) => regions.includes(x.region))) {
-  const used: number[] = [], many = l.hard ? Math.max(300, games) : games; // 40 games can miss a hard level's target by 15 points
+  const used: number[] = [], many = l.hard ? Math.max(300, games) : games; // 40 games can miss a target by over 20 points
   for (let g = 0; g < many; g++) {
     const s = new Sim({ ...l.spec, moves: 90 }, 1000 + g), r = new Rng(g);
     s.mute = true; s.settle();

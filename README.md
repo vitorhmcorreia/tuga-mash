@@ -37,8 +37,8 @@ npm run build      # into dist/
 | Command | What it checks |
 |---|---|
 | `npm test` | rules, all 80 levels, lessons, saves, tunes, tuning of the instruments |
-| `npm run balance` | a bot plays every level with seeds the tuner never saw (about 10 s) |
-| `npm run e2e` | builds, plays level 1 with a real mouse and keyboard, then opens the other modes, regions and cards (`BROWSER=firefox`, `SIZE=1366x700`, `URL=…`) |
+| `npm run balance` | a bot plays every level with seeds the tuner never saw (about 20 s) |
+| `npm run e2e` | builds, plays level 1 with a real mouse and keyboard, then opens the other modes, regions and cards (`BROWSER=firefox`, `SIZE=1366x700`, `URL=…`). If headless Firefox has no WebGL: `HEADED=1 SOFTWARE=1 BROWSER=firefox xvfb-run -a -s "-screen 0 1280x900x24" npm run e2e` |
 | `npm run lint`, `npm run typecheck` | the code |
 | `node scripts/perf.mjs <url>` | real frame times in every place |
 | `scripts/tune.sh [games]` | sets the move limits again after changing a rule or a level ([Bun](https://bun.sh)) |
