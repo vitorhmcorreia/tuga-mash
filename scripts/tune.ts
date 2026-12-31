@@ -8,11 +8,12 @@ import { chooseMove } from '../src/sim/bot';
 import { Rng } from '../src/core/rng';
 
 const regions = (process.argv[2] ?? '1').split(',').map((n) => Number(n) - 1), games = Number(process.argv[3] ?? 40), out: Record<string, number[]> = {};
-/** Share of the bot's games that should be won: gentle at first, a real challenge at the end. */
-const target = (region: number, n: number, hard: number) => (hard === 2 ? 0.42 : hard === 1 ? 0.55 : region === 0 ? 0.94 - n * 0.012 : 0.9 - region * 0.035 - n * 0.006);
+/** Share of the bot's games that should be won: gentle at first, a real challenge at the end. The hard level that closes each region gets
+ *  harder in a straight line, from 78% in Lisboa to 42% for the Sunday lunch, so that none of them is a wall (D28). */
+const target = (region: number, n: number, hard: number) => (hard ? 0.78 - (region / 7) * 0.36 : region === 0 ? 0.94 - n * 0.012 : 0.9 - region * 0.035 - n * 0.006);
 for (const l of LEVELS.filter((x) => regions.includes(x.region))) {
-  const used: number[] = [];
-  for (let g = 0; g < games; g++) {
+  const used: number[] = [], many = l.hard ? Math.max(300, games) : games; // 40 games can miss a hard level's target by 15 points
+  for (let g = 0; g < many; g++) {
     const s = new Sim({ ...l.spec, moves: 90 }, 1000 + g), r = new Rng(g);
     s.mute = true; s.settle();
     while (s.phase === 'play' && s.moves > 0) { const m = chooseMove(s, { skill: 0.9, look: 0 }, r); if (!m) break; if (m.a === m.b) s.tap(m.a); else s.swap(m.a, m.b); for (let k = 0; k < 4000 && s.phase === 'play' && (s.busy || k < 1); k++) s.step(); if (s.phase === 'play') s.settle(); }

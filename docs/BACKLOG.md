@@ -4,13 +4,14 @@ Ordered by how much a player would notice. Sizes: S hours, M a day or two, L mor
 
 ## Weak today
 - **People test the difficulty, not a bot** (M). The limits come from a bot (D12). Watch five people play the first 20 levels, and adjust `target` in `scripts/tune.ts`.
-- **An easy start and then a jump** (S). Levels 1 to 5 leave a careful player with a third to half of the moves. Level 10 is the first real wall: a bot that plays a quarter of its moves at random wins level 9 in 93% of games and level 10 in 50%.
+- **A very easy start** (S). Levels 1 to 5 leave a careful player with a third to half of the moves. The jump that followed at level 10 is gone (D28): over 300 games a careful bot now wins it 84% of the time (57% before), and one that plays a quarter of its moves at random 75% (47% before).
 - **Voice actors** (L). The synthetic voice is one man at different pitches. Real recordings for the 90 lines would change the game more than anything else here. `scripts/lines.ts` is the script to give them.
 - **The people are simple** (L). Made from spheres and lathes in code. A sculptor would give them better hands, clothes and hair.
 - **More kinds of goal** (M). The first three levels, and many later ones, are "collect so many of a colour". A goal of a new kind (deliver, fill, escort) would help the middle regions too.
 
 ## Next
 - **Tiles under a full board** (S): cement, double cement and restored tile are easier to tell apart now, but should be tried on a small phone in sunlight.
+- **Difficulty levels to choose from** (M): relaxed, normal, spicy. Only if real players ask for more or less of a challenge: every level needs its own limits and stars for each, and the dish of the day has to stay the same for everybody (D28).
 - **Regional special pieces** (M): one per region, such as a surfer who carries a row away or a sheep that eats a column.
 - **Hard levels with their own idea** (M): the tenth of each region as a small boss, with the host interfering.
 - **A second trip** (L): Coimbra, Aveiro, Évora, Beira. The board shapes, places and story are data and need no new rules.

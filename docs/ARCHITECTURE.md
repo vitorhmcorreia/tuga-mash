@@ -38,8 +38,8 @@ moves and steps, and returns events. Everything else listens.
 ### Move limits
 
 `scripts/tune.sh` lets the bot play every level without a limit. The limit is where the chosen share of games would have been won:
-about 94% in Lisboa, going down to about 60% on the islands, 55% on hard levels and 42% on the last ones. Stars come from the quicker games.
-`tests/balance` repeats the exercise with other seeds. It fails when a level becomes too hard, when from the third region on the hard levels are not harder than the rest, or when a later region becomes a walk.
+about 94% in Lisboa, going down to about 60% on the islands. The hard level that closes each region goes in a straight line from 78% in Lisboa to 42% for the last one (D28), and is played at least 300 times. Stars come from the quicker games.
+`tests/balance` repeats the exercise with other seeds. It fails when a level becomes too hard, when a hard level is won in 300 games over ten points less often than that line says, when from the third region on the hard levels are not harder than the rest, or when a later region becomes a walk.
 
 ### Lessons
 

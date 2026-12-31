@@ -100,3 +100,9 @@ Otherwise two specials could be combined only by dragging, and tapping wasted th
 Replaces D20. That one expected the browser tests to fail at random on GitHub's software graphics. Of the first five runs that finished, four passed in both browsers, and the fifth failed because of real faults in the
 test, after the version was already public. A public site should not go out before its tests are done. The price: a push takes 3 to 4 minutes to go live instead of under one, and a random failure has to be run again.
 *Considered:* waiting for Chromium only, which would let a version that is broken in Firefox through.
+
+## D28. The hard levels climb in a straight line (2026-12-31)
+The hard level that closes a region had one target for the first four regions (55% of the bot's games won) and one for the last four (42%). So level 10 aimed as low as level 40, right after levels won nine times in ten,
+and level 50 dropped again. A wall makes people leave, and the game is there to entertain: some difficulty, never at the expense of the fun. The target now goes down evenly, from 78% in Lisboa to the same 42% as before for the Sunday lunch.
+Hard levels are also tuned and checked with 300 games instead of 40 and 24, because luck hid the problem: the check gave level 10 71% when 300 games gave 57%. *Considered:* easing only level 10, which moves the wall to level 20;
+making levels 5 to 9 harder, which removes the jump by taking away the fun; difficulty levels to choose from, kept in the backlog because every level would need its own limits and stars for each.
