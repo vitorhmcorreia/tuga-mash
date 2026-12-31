@@ -33,7 +33,7 @@ export const REGIONS: Region[] = [
   {
     name: { pt: 'Porto e Douro', en: 'Porto and Douro' }, sub: { pt: 'Granito, azulejo e carinho aos gritos', en: 'Granite, tiles and affection at full volume' }, host: 'fernanda', gift: { pt: 'Molho de francesinha', en: 'Secret francesinha sauce' },
     intro: [
-      L('fernanda', 'wow', 'Ó meu rico filho! Olha-me este! Estás bom, carago?', "Oh, my precious boy or girl or whatever you are! Look at you! How are you, carago?"),
+      L('fernanda', 'wow', 'Ó meu rico filho! Olha-me este! Estás bom, carago?', "Oh, my precious darling! Look who it is! How are you, carago?"),
       L('fernanda', 'happy', 'Não estou a gritar! É mesmo assim que eu falo!', "I'm not shouting! This is just how I talk!"),
       L('fernanda', 'worry', 'Caíram-me os azulejos todos da fachada. Ajudas a tia, e a tia dá-te o molho.', "All the tiles fell off my house. You help your aunt, your aunt gives you the sauce."),
       L('avo', 'worry', 'Pergunta-lhe o que é que leva o molho. Ando há trinta anos a tentar saber.', "Ask her what's in the sauce. I've been trying to find out for thirty years."),

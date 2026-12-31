@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+import { Person } from '../render/people';
+import { clock } from '../render/toy';
+import type { Feeling, Who } from '../content/story';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#e9c98f');
+const cam = new THREE.PerspectiveCamera(22, innerWidth / innerHeight, 0.1, 100); cam.position.set(0, 0.1, 13.2);
+const who: Who[] = ['avo', 'amilcar', 'fernanda', 'jean', 'celeste', 'jaquim', 'chico', 'gary', 'mimosa', 'rei'], feel: Feeling[] = ['happy', 'idle', 'wow', 'happy', 'worry', 'idle', 'sleepy', 'happy', 'idle', 'sad'];
+who.forEach((w, i) => { const p = new Person(w); p.group.position.set((i % 5) * 1.75 - 3.5, i < 5 ? 1.1 : -1.35, 0); const y = p.group.position.y; p.feel = feel[i]!; for (let k = 0; k < 30; k++) { clock.value += 0.016; p.update(0.05); } p.group.position.y = y; s.add(p.group); });
+r.render(s, cam); (window as unknown as { ready: boolean }).ready = true;
