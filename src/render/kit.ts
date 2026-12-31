@@ -8,12 +8,17 @@ export type Paint = string | THREE.Color | ((p: THREE.Vector3, n: THREE.Vector3)
 export interface Put {
   at?: [number, number, number]; rot?: [number, number, number]; scale?: number | [number, number, number];
   rough?: number; metal?: number; glow?: number; sway?: number;
+  /** Paint each triangle in one colour, for stripes and checks with clean edges. */
+  face?: boolean;
 }
 const cache = new Map<string, THREE.Color>();
 export function hex(c: string): THREE.Color { let k = cache.get(c); if (!k) { k = new THREE.Color(c); cache.set(c, k); } return k; }
 export const mix = (a: string, b: string, t: number) => hex(a).clone().lerp(hex(b), Math.min(1, Math.max(0, t)));
 
 const E = new THREE.Euler(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), V = new THREE.Vector3(), N = new THREE.Vector3();
+
+const C1 = new THREE.Vector3(), C2 = new THREE.Vector3();
+function centre(p: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number) { const a = i - (i % 3); return V.fromBufferAttribute(p, a).add(C1.fromBufferAttribute(p, a + 1)).add(C2.fromBufferAttribute(p, a + 2)).multiplyScalar(1 / 3); }
 
 export class Kit {
   parts: THREE.BufferGeometry[] = [];
@@ -26,7 +31,7 @@ export class Kit {
     const fixed = typeof paint === 'string' ? hex(paint) : paint instanceof THREE.Color ? paint : null;
     for (let i = 0; i < n; i++) {
       let c = fixed;
-      if (!c) { const r = (paint as (p: THREE.Vector3, n: THREE.Vector3) => THREE.Color | string)(V.fromBufferAttribute(pos, i), N.fromBufferAttribute(nor, i)); c = typeof r === 'string' ? hex(r) : r; }
+      if (!c) { const r = (paint as (p: THREE.Vector3, n: THREE.Vector3) => THREE.Color | string)(o.face ? centre(pos, i) : V.fromBufferAttribute(pos, i), N.fromBufferAttribute(nor, i)); c = typeof r === 'string' ? hex(r) : r; }
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
       mat[i * 3] = o.rough ?? 0.25; mat[i * 3 + 1] = o.metal ?? 0; mat[i * 3 + 2] = o.sway ? -o.sway : (o.glow ?? 0);
     }

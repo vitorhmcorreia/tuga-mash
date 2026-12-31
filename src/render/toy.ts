@@ -16,6 +16,7 @@ attribute vec4 iFx;
 varying vec3 vN, vW, vC, vM;
 varying vec4 vFx;
 uniform float uTime, uSway;
+#include <common>
 #include <shadowmap_pars_vertex>
 void main() {
   vec3 transformed = position;
