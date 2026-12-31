@@ -8,8 +8,9 @@ const browser = await chromium.launch({ channel: 'chromium', headless: true, arg
 const mod = await import(pathToFileURL(scenario).href);
 const ctx = await browser.newContext({ viewport: { width, height }, ...(mod.context ?? {}) });
 const page = await ctx.newPage();
-page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(`[${m.type()}]`, m.text().slice(0, 1800)));
-page.on('pageerror', (e) => console.log('[pageerror]', e.stack?.slice(0, 900)));
+page.setDefaultTimeout(15000);
+page.on('console', (m) => (process.env.LOG || ['error', 'warning'].includes(m.type())) && console.log(`[${m.type()}]`, m.text().slice(0, 1800)));
+page.on('pageerror', (e) => { console.log('[pageerror]', e.stack?.slice(0, 900)); if (!process.env.KEEP) process.exit(1); });
 await page.goto(url);
 await mod.default(page, (name) => page.screenshot({ path: `${out}/${name}.png` }));
 await browser.close();
