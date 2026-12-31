@@ -12,7 +12,8 @@
     "noImplicitOverride": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "resolveJsonModule": true
   },
   "include": ["src", "tests", "scripts", "vite.config.ts", "vitest.config.ts", "vitest.balance.config.ts"]
 }

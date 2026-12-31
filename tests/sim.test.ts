@@ -147,10 +147,10 @@ describe('obstacles and goals', () => {
     expect(s.countKind('paper')).toBeGreaterThanOrEqual(1);
     expect(kinds(s.events).includes('spread') || kinds(s.events).includes('blockHit')).toBe(true);
   });
-  it('a car takes five hits, one per match', () => {
+  it('a car takes eight hits, one per match', () => {
     const s = new Sim(base(['........', '...CC...', '...CC...', '........'], { goals: [{ kind: 'car' }] }));
     s.settle();
-    for (let n = 0; n < 5; n++) { expect(s.goals[0]!.got).toBe(0); s.spoon(8 + 3); s.settle(); }
+    for (let n = 0; n < 8; n++) { expect(s.goals[0]!.got).toBe(0); s.spoon(8 + 3); s.settle(); }
     expect(s.phase === 'won' || s.phase === 'party' || s.phase === 'winning').toBe(true);
     check(s);
   });

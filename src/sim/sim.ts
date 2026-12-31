@@ -110,8 +110,8 @@ export class Sim {
         if (c === '#' || c === '.' || this.grid[i]) continue;
         if (c >= '1' && c <= '3') this.put(this.block('crate', Number(c)), i);
         else if (c === 'p') this.put(this.block('paper', 1), i);
-        else if (c === 'k') this.put(this.block('careto', 1), i);
-        else if (c === 'C') this.put(this.block('car', 5, 2), i);
+        else if (c === 'k') this.put(this.block('careto', 3), i);
+        else if (c === 'C') this.put(this.block('car', 8, 2), i);
         else if (c === 'R') this.put(this.block('roaster', 99, 2), i);
         else if (c === 'b') this.put(this.piece('cod'), i);
         else if (c === 'T') this.put(this.specialPiece('tramH'), i);

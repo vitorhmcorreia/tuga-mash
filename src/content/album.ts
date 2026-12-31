@@ -1,0 +1,33 @@
+import type { Txt } from './levels';
+import type { Save } from '../game/save';
+
+export interface Sticker { id: string; art: string; bg: string; title: Txt; text: Txt; how: Txt; got: (s: Save) => boolean }
+const S = (id: string, art: string, bg: string, title: [string, string], text: [string, string], how: [string, string], got: (s: Save) => boolean): Sticker => ({ id, art, bg, title: { pt: title[0], en: title[1] }, text: { pt: text[0], en: text[1] }, how: { pt: how[0], en: how[1] }, got });
+const done = (n: number) => (s: Save) => Object.keys(s.stars).filter((k) => k.startsWith(`${n}-`)).length >= 10;
+/** The art is a model from the board; `bg` is the colour of the card. */
+export const STICKERS: Sticker[] = [
+  S('nata', 'nata', '#1746b0', ['Pastel de nata', 'Custard tart'], ['Come-se em duas dentadas e nega-se em tribunal.', 'Eaten in two bites and denied in court.'], ['Acaba Lisboa', 'Finish Lisbon'], done(1)),
+  S('grapes', 'grapes', '#7a2f8f', ['Uva do Douro', 'Douro grapes'], ['Sobe a encosta às costas de alguém. Desce em garrafa.', "Goes up the hill on somebody's back. Comes down in a bottle."], ['Acaba o Porto', 'Finish Porto'], done(2)),
+  S('car', 'car', '#1b8a4b', ['Carro dos primos', "The cousins' car"], ['Matrícula francesa, molas alentejanas, malas até ao céu.', 'French plates, tired springs, luggage up to heaven.'], ['Acaba o Minho', 'Finish Minho'], done(3)),
+  S('cod', 'cod', '#0c6f9c', ['Bacalhau', 'Salt cod'], ['O fiel amigo. Vem da Noruega, mas não se diz.', "The faithful friend. He's Norwegian, but we don't mention it."], ['Acaba a Nazaré', 'Finish Nazaré'], done(4)),
+  S('careto', 'careto', '#c8202f', ['Careto', 'Careto'], ['Entra sem bater, sai sem pedir desculpa. Uma vez por ano.', 'Comes in without knocking, leaves without apologising. Once a year.'], ['Acaba a Serra', 'Finish the Mountains'], done(5)),
+  S('paper', 'paper', '#d5772a', ['Formulário 27-B', 'Form 27-B'], ['Serve para pedir o formulário 27-A.', 'Used to request form 27-A.'], ['Acaba o Alentejo', 'Finish Alentejo'], done(6)),
+  S('crate', 'crate1', '#18a0a8', ['Laranja do Algarve', 'Algarve orange'], ['O caixote é de graça. A laranja também, se perguntares ao Gary.', 'The crate is free. So is the orange, if you ask Gary.'], ['Acaba o Algarve', 'Finish the Algarve'], done(7)),
+  S('fog', 'fog', '#4a6f8f', ['Nevoeiro', 'Fog'], ['Dizem que está lá um rei. Também dizem que o autocarro vem já aí.', "They say there's a king in there. They also say the bus is coming."], ['Acaba as Ilhas', 'Finish the Islands'], done(8)),
+  S('tram', 'tram', '#d98a00', ['Elétrico', 'The tram'], ['Lotação: 20 sentados, 38 em pé, 400 a tirar fotografias.', 'Capacity: 20 seated, 38 standing, 400 taking photos.'], ['Faz 50 elétricos', 'Make 50 trams'], (s) => s.count.tram >= 50),
+  S('drum', 'drum', '#0b8a46', ['Bombo', 'Bass drum'], ['Ouve-se a três aldeias. A terceira já telefonou.', 'Heard three villages away. The third one has phoned.'], ['Faz 40 bombos', 'Make 40 drums'], (s) => s.count.drum >= 40),
+  S('gull', 'gull', '#5b7fa6', ['Gaivota Gervásio', 'Gervásio the gull'], ['Cadastro: 214 sandes, 3 gelados e um sapato.', 'Record: 214 sandwiches, 3 ice creams and a shoe.'], ['Chama 60 gaivotas', 'Call 60 gulls'], (s) => s.count.gull >= 60),
+  S('rooster', 'rooster', '#e2b013', ['Galo de Barcelos', 'Barcelos rooster'], ['Cantou depois de assado para salvar um inocente. Nunca mais teve sossego.', "Crowed after being roasted, to save an innocent man. Hasn't had a day off since."], ['Faz 15 galos', 'Make 15 roosters'], (s) => s.count.rooster >= 15),
+  S('coffee', 'coffee', '#6b3a1c', ['A bica', 'The coffee'], ['Trinta mililitros que seguram o país.', 'Thirty millilitres holding a country together.'], ['Junta 500 bicas', 'Collect 500 coffees'], (s) => (s.count.c5 ?? 0) >= 500),
+  S('sardine', 'sardine', '#2a86d8', ['Sardinha', 'Sardine'], ['Em junho vale ouro. Em janeiro, vem em lata e com saudade.', "Worth its weight in gold in June. In January it's in a tin, missing June."], ['Junta 1000 sardinhas', 'Collect 1000 sardines'], (s) => (s.count.c1 ?? 0) >= 1000),
+  S('basil', 'basil', '#8f2f6a', ['Manjerico', 'Basil pot'], ['Não se cheira diretamente. Ninguém sabe porquê, mas toda a gente avisa.', "Never sniff it directly. Nobody knows why, but everybody will warn you."], ['Junta 1000 manjericos', 'Collect 1000 basil pots'], (s) => (s.count.c3 ?? 0) >= 1000),
+  S('heart', 'heart', '#a8740a', ['Coração de Viana', 'Viana heart'], ['Filigrana. Se piscares os olhos, a tia já comprou três.', 'Filigree. Blink and your aunt has bought three.'], ['Junta 1000 corações', 'Collect 1000 hearts'], (s) => (s.count.c2 ?? 0) >= 1000),
+  S('chestnut', 'chestnut', '#8b3417', ['Castanha', 'Chestnut'], ['Quentes e boas. Uma em cada doze é um murro.', 'Hot and good. One in twelve is a punch in the mouth.'], ['Junta 100 castanhas', 'Collect 100 chestnuts'], (s) => (s.count.chestnut ?? 0) >= 100),
+  S('spoon', 'spoon', '#7a4a22', ['Colher de pau', 'Wooden spoon'], ['Utensílio de cozinha e de diplomacia.', 'A tool for cooking and for diplomacy.'], ['Usa a colher 10 vezes', 'Use the spoon 10 times'], (s) => (s.count.spoon ?? 0) >= 10),
+  S('slipper', 'slipper', '#d23a7a', ['Chinelo', 'The slipper'], ['Alcance: 14 metros. Contorna esquinas.', 'Range: 14 metres. Can turn corners.'], ['Lança o chinelo 10 vezes', 'Throw the slipper 10 times'], (s) => (s.count.slipper ?? 0) >= 10),
+  S('net', 'net', '#0f7f6d', ['Rede de pesca', 'Fishing net'], ['Cinquenta por cento buraco. Cem por cento eficaz.', 'Fifty per cent hole. One hundred per cent effective.'], ['Solta 100 redes', 'Free 100 nets'], (s) => (s.count.net ?? 0) >= 100),
+  S('roaster', 'roaster', '#4f5a78', ['Assador', 'The roaster'], ['Se vires fumo na Baixa em novembro, não chames os bombeiros. Faz fila.', "If you see smoke downtown in November, don't call the fire brigade. Join the queue."], ['Uma cascata de 8', 'A cascade of 8'], (s) => s.count.chain >= 8),
+  S('crate3', 'crate3', '#33506e', ['Mudança', 'Moving house'], ['Diz «frágil». Foi o que se partiu primeiro.', "It says 'fragile'. That was the first thing to break."], ['Parte 300 caixotes', 'Break 300 crates'], (s) => (s.count.crate ?? 0) >= 300),
+  S('daily', 'coffee', '#b3202c', ['Cliente habitual', 'The regular'], ['«É o costume?» É a frase mais bonita da língua portuguesa.', '"The usual?" The most beautiful words in Portuguese.'], ['7 pratos do dia seguidos', '7 dishes of the day in a row'], (s) => s.daily.best >= 7),
+  S('tavern', 'nata', '#0b5a3c', ['Mão para o negócio', 'Born to serve'], ['Serviu, limpou, cobrou e ainda deu conselhos.', 'Served, wiped, charged, and gave advice.'], ['15 pedidos na tasca', '15 orders in the tavern'], (s) => s.tavern.orders >= 15),
+];
