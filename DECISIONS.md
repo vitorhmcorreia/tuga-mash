@@ -71,6 +71,8 @@ On the map the Açores and Madeira are in a frame in the corner, as in every wea
 Leftover moves going off is the reward, but measured in a phone-sized window it took 9 to 15 s before the result. It now starts at normal speed and accelerates; a tap makes it faster still.
 
 ## D20. Browser tests report but do not block (2026-12-31)
+*Replaced by D27 the same day.*
+
 On GitHub they run with software graphics, slow and sensitive to timing. Rules, levels, balance, types, lint and build do block a deploy.
 
 ## D21. Lessons are set up by hand and ask for two moves (2026-12-31)
@@ -93,3 +95,8 @@ files that an open tab still needed.
 
 ## D26. The first tap on a special piece only picks it up when another is next to it (2026-12-31)
 Otherwise two specials could be combined only by dragging, and tapping wasted the best move in the game. A lone special still goes off with one tap.
+
+## D27. Nothing is published unless it passes in both browsers (2026-12-31)
+Replaces D20. That one expected the browser tests to fail at random on GitHub's software graphics. Of the first five runs that finished, four passed in both browsers, and the fifth failed because of real faults in the
+test, after the version was already public. A public site should not go out before its tests are done. The price: a push takes 3 to 4 minutes to go live instead of under one, and a random failure has to be run again.
+*Considered:* waiting for Chromium only, which would let a version that is broken in Firefox through.

@@ -43,7 +43,7 @@ npm run build      # into dist/
 | `node scripts/perf.mjs <url>` | real frame times in every place |
 | `scripts/tune.sh [games]` | sets the move limits again after changing a rule or a level ([Bun](https://bun.sh)) |
 
-Every push to `main` is checked and published to GitHub Pages by `.github/workflows/deploy.yml`.
+Every push to `main` is checked, tried in Chromium and Firefox, and published to GitHub Pages only if all of it passes (`.github/workflows/deploy.yml`).
 
 Pages for working on one thing at a time (with `npm run dev`): `gallery.html`, `board.html`, `people.html`, `world.html`, `map.html`.
 

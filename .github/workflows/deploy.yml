@@ -26,7 +26,7 @@ jobs:
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with: { path: dist }
-  # Real browsers on software graphics: slow and sensitive to timing, so they report but do not hold up a deploy.
+  # Real browsers on software graphics. Slow, but a version that fails here is not published (D27).
   browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -49,7 +49,7 @@ jobs:
         with: { name: '${{ matrix.name }}', path: '*.png', if-no-files-found: ignore }
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: check
+    needs: [check, browsers]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { pages: write, id-token: write }
