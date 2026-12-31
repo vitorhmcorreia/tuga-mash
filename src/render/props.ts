@@ -44,6 +44,14 @@ export function garland(len: number, sag: number, seed: number, bulbs = false): 
   for (let i = 0; i <= n; i++) { const x = -len / 2 + (i / n) * len, y = -sag * (1 - (2 * x / len) ** 2); if (bulbs) k.add(ball(0.06, 8), c[(i + seed) % 5]!, { at: [x, y - 0.07, 0], glow: 1.1 }); else { const s = new THREE.Shape(); s.moveTo(-0.13, 0); s.lineTo(0.13, 0); s.lineTo(0, -0.3); s.closePath(); k.add(new THREE.ExtrudeGeometry(s, { depth: 0.01, bevelEnabled: false }), c[(i + seed) % 6]!, { at: [x, y, 0], rough: 0.8, sway: 0.04 }); } }
   return k.done();
 }
+/** Black waves in white stone, the pavement every Portuguese shoe has slipped on. */
+export function calcada(x0: number, x1: number, z0: number, z1: number): THREE.BufferGeometry {
+  const k = new Kit(), n = Math.round((x1 - x0) / 0.12), step = 0.62, pos: number[] = [];
+  k.add(new THREE.PlaneGeometry(x1 - x0, z1 - z0, n, 8).rotateX(-PI / 2), (p) => mix('#efe9dc', '#fffdf6', noise(p.x * 9, p.z * 9)), { at: [(x0 + x1) / 2, 0.012, (z0 + z1) / 2], rough: 0.55 });
+  for (let z = z0 + 0.4; z < z1 - 0.35; z += step) for (let i = 0; i < n; i++) { const a = x0 + (i / n) * (x1 - x0), b = x0 + ((i + 1) / n) * (x1 - x0), f = (x: number) => Math.sin(x * 3.1) * 0.24, w = (x: number) => 0.15 + 0.05 * Math.cos(x * 3.1); pos.push(a, 0.024, z + f(a) - w(a), a, 0.024, z + f(a) + w(a), b, 0.024, z + f(b) - w(b), b, 0.024, z + f(b) - w(b), a, 0.024, z + f(a) + w(a), b, 0.024, z + f(b) + w(b)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); k.add(g, (p) => mix('#2b2f3a', '#454a58', noise(p.x * 9, p.z * 9)), { rough: 0.5 });
+  return k.done();
+}
 export function lamp(): THREE.BufferGeometry {
   const k = new Kit(); k.add(cyl(0.035, 0.06, 1.9, 8), '#23332c', { at: [0, 0.95, 0], rough: 0.4 }); k.add(cyl(0.1, 0.14, 0.2, 8), '#23332c', { at: [0, 0.1, 0] }); k.add(box(0.2, 0.28, 0.2, 0.04), '#fff0b8', { at: [0, 2.05, 0], glow: 0.8 }); k.add(cone(0.18, 0.16, 8), '#23332c', { at: [0, 2.26, 0] });
   return k.done();
@@ -62,7 +70,7 @@ export function tree(kind: 'pine' | 'cypress' | 'olive' | 'cork' | 'palm' | 'fir
 }
 export function cloud(seed: number, c = '#ffffff', d = '#cfdcf0'): THREE.BufferGeometry {
   const k = new Kit(), r = new Rng(seed * 17); const n = 5 + r.int(3);
-  for (let i = 0; i < n; i++) { const x = (i - n / 2) * 0.72 + r.next() * 0.3, s = 0.5 + 0.5 * Math.sin(((i + 0.5) / n) * PI) + r.next() * 0.2; k.add(ball(s, 14, 10), (p) => mix(d, c, p.y / s * 0.7 + 0.55), { at: [x, s * 0.5, r.next() * 0.5], scale: [1, 0.82, 0.8], rough: 1 }); }
+  for (let i = 0; i < n; i++) { const x = (i - n / 2) * 0.72 + r.next() * 0.3, s = 0.5 + 0.5 * Math.sin(((i + 0.5) / n) * PI) + r.next() * 0.2; k.add(ball(s, 14, 10), (p) => mix(d, c, p.y / s * 0.7 + 0.55), { at: [x, s * 0.5, r.next() * 0.5], scale: [1, 0.82, 0.8], rough: 1, glow: 0.3 }); }
   return k.done();
 }
 export function boat(c = '#1f5fc4', c2 = '#ffd23a', prow = false): THREE.BufferGeometry {

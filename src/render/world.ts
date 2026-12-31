@@ -62,8 +62,8 @@ export class Place {
     m.frustumCulled = false; this.scene.add(m);
   }
   birds(n: number, y: number, z: number, c = '#ffffff') {
-    const w = new Kit().add(warp(new THREE.PlaneGeometry(0.9, 0.2, 6, 1).rotateX(-PI / 2), (p) => { p.z += p.x * p.x * 0.35; }), c, { at: [0.45, 0, 0], rough: 0.8 }).done(), r = new Rng(n * 7);
-    for (let i = 0; i < n; i++) { const g = new THREE.Group(), a = new THREE.Mesh(w, this.mat), b = new THREE.Mesh(w, this.mat); b.scale.x = -1; g.add(a, b); this.scene.add(g); g.scale.setScalar(0.62); const R = r.range(5, 14), sp = r.range(0.16, 0.34), ph = r.next() * 9, cy = y + r.range(-1.5, 1.5); this.every((t) => { const q = t * sp + ph; g.position.set(Math.cos(q) * R, cy + Math.sin(q * 2.3) * 0.5, z - 9 + Math.sin(q) * R * 0.45); g.rotation.set(0, -q, 0.3); const f = Math.sin(t * 7 + ph) * 0.5 * (0.4 + 0.6 * Math.max(0, Math.sin(t * 0.8 + ph))); a.rotation.z = f; b.rotation.z = -f; }); }
+    const w = new Kit().add(warp(new THREE.BoxGeometry(1.0, 0.05, 0.34, 8, 1, 1), (p) => { const t = p.x + 0.5; p.z = p.z * (1 - t * 0.75) - t * t * 0.42 + t * 0.3; p.y += Math.sin(t * PI) * 0.12; }), (p) => (p.x > 0.32 ? '#3a3f4d' : c), { at: [0.5, 0, 0], rough: 0.8, glow: 0.18 }).done(), body = new Kit().add(ball(0.13, 10), c, { scale: [0.8, 0.8, 2.4], glow: 0.18 }).add(cone(0.05, 0.16, 6), '#f5a21c', { at: [0, 0, 0.36], rot: [PI / 2, 0, 0] }).done(), r = new Rng(n * 7);
+    for (let i = 0; i < n; i++) { const g = new THREE.Group(), a = new THREE.Mesh(w, this.mat), b = new THREE.Mesh(w, this.mat); b.scale.x = -1; g.add(a, b, new THREE.Mesh(body, this.mat)); this.scene.add(g); g.scale.setScalar(0.62); const R = r.range(5, 14), sp = r.range(0.16, 0.34), ph = r.next() * 9, cy = y + r.range(-1.5, 1.5); this.every((t) => { const q = t * sp + ph; g.position.set(Math.cos(q) * R, cy + Math.sin(q * 2.3) * 0.5, z - 9 + Math.sin(q) * R * 0.45); g.rotation.set(0, -q, 0.3); const f = Math.sin(t * 7 + ph) * 0.5 * (0.4 + 0.6 * Math.max(0, Math.sin(t * 0.8 + ph))); a.rotation.z = f; b.rotation.z = -f; }); }
   }
   finish(): this { const m = new THREE.Mesh(this.ground.done(), this.mat); m.castShadow = m.receiveShadow = true; this.scene.add(m); this.ground.parts = []; return this; }
   update(t: number, dt: number) { for (const f of this.movers) f(t, dt); }
@@ -83,8 +83,9 @@ function lisboa(): Place {
   p.put(P.redBridge(26), [-19, 0.4, -38], 0.3, 1.5); p.sea(0.02, '#2f7fc0', '#7fc4e6', -90, -18, 0.3);
   for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1; p.put(P.laundry(3.2, 11 + i), [s * (5.6 + i * 0.7), 3.3 + i * 0.55, 5.5 - i * 1.6], s * 0.25); }
   p.put(P.garland(8.4, 0.8, 1), [0, 7.4, 1.2]); p.put(P.garland(8.2, 0.7, 3), [0.1, 6.6, 4.4]); p.put(P.lamp(), [-3.1, 0, 4.4]); p.put(P.lamp(), [3.1, 0, 1.4]);
+  p.put(P.calcada(-3.5, -0.95, -1.6, 8.6), [0, 0, 0]); p.put(P.calcada(0.95, 3.5, -1.6, 8.6), [0, 0, 0]); for (const x of [-0.95, 0.95]) p.ground.add(box(0.12, 0.05, 10.2, 0.02, 1), '#cfc8b8', { at: [x, 0.03, 3.5] });
   for (const x of [-0.42, 0.42]) p.ground.add(box(0.07, 0.03, 26, 0.01, 1), '#7c8696', { at: [x, 0.03, -1], metal: 0.6 });
-  p.mover(tram(), (m, t) => { const q = (t * 0.055) % 1; const z = -13 + q * 27; m.position.set(0, H(0, z) + 0.95, z); m.rotation.set(0, -PI / 2 - 0.28, 0); m.scale.setScalar(2.4); m.visible = q < 0.99; }).castShadow = false;
+  p.mover(tram(), (m, t) => { const q = (t * 0.055) % 1; const z = -13 + q * 27; m.position.set(0, H(0, z) + 1.06, z); m.rotation.set(z < -2 ? 0.09 : 0, -PI / 2, 0); m.scale.setScalar(2.4); m.visible = q < 0.99; }).castShadow = false;
   p.clouds(6, 13, -40, 3, '#ffffff', '#e8cfd0'); p.birds(5, 8.5, 0);
   p.cam.pos.set(0, 4.8, 21); p.cam.look.set(0, 4.3, 0);
   return p.finish();
